@@ -172,17 +172,19 @@ export function Admin({ navigate }: { navigate: Navigate }) {
                     <tbody>
                       {servidor.contas.map((conta) => (
                         <tr key={conta.id}>
-                          <td className="admin-name">
-                            <Avatar
-                              name={conta.nome}
-                              photo={conta.foto ?? undefined}
-                              className="admin-avatar"
-                            />
-                            <span>
-                              {conta.nome}
-                              {account && conta.id === account.id && (
-                                <span className="admin-badge">sessão atual</span>
-                              )}
+                          <td>
+                            <span className="admin-name">
+                              <Avatar
+                                name={conta.nome}
+                                photo={conta.foto ?? undefined}
+                                className="admin-avatar"
+                              />
+                              <span>
+                                {conta.nome}
+                                {account && conta.id === account.id && (
+                                  <span className="admin-badge">sessão atual</span>
+                                )}
+                              </span>
                             </span>
                           </td>
                           <td>{conta.email}</td>

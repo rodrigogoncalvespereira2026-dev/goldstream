@@ -6052,8 +6052,9 @@ img {
   letter-spacing: 0.05em;
 }
 
-.admin-table td.admin-name {
-  display: flex;
+/* A célula continua a ser uma célula de tabela; o flex fica no que está dentro. */
+.admin-name {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 }
