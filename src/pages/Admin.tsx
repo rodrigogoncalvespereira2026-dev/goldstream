@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { Section } from '../components/Cards'
 import { SettingsIcon } from '../components/Icons'
 import { useAccount } from '../lib/account'
@@ -171,11 +172,18 @@ export function Admin({ navigate }: { navigate: Navigate }) {
                     <tbody>
                       {servidor.contas.map((conta) => (
                         <tr key={conta.id}>
-                          <td>
-                            {conta.nome}
-                            {account && conta.id === account.id && (
-                              <span className="admin-badge">sessão atual</span>
-                            )}
+                          <td className="admin-name">
+                            <Avatar
+                              name={conta.nome}
+                              photo={conta.foto ?? undefined}
+                              className="admin-avatar"
+                            />
+                            <span>
+                              {conta.nome}
+                              {account && conta.id === account.id && (
+                                <span className="admin-badge">sessão atual</span>
+                              )}
+                            </span>
                           </td>
                           <td>{conta.email}</td>
                           <td>{dataCurta(conta.criadaEm)}</td>

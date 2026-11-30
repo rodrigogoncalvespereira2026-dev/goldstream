@@ -6052,6 +6052,19 @@ img {
   letter-spacing: 0.05em;
 }
 
+.admin-table td.admin-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
 .admin-badge {
   margin-left: 6px;
   padding: 2px 7px;

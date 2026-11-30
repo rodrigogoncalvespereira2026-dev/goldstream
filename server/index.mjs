@@ -268,6 +268,14 @@ const lerJSON = (texto) => {
   }
 }
 
+/** Foto de perfil guardada na conta (data URL), ou null se não houver. */
+const fotoDaConta = (dados) => {
+  const perfil = lerJSON(dados?.['sonora:profile'] ?? null)
+  const foto = typeof perfil?.photo === 'string' ? perfil.photo : ''
+  // Só imagens em data URL e com um teto de tamanho, para a lista não inchar.
+  return foto.startsWith('data:image') && foto.length <= 400000 ? foto : null
+}
+
 const resumirDados = (dados) => {
   const playlists = lerJSON(dados?.['sonora:mine'] ?? null)
   const gostos = lerJSON(dados?.['sonora:liked'] ?? null)
@@ -631,6 +639,7 @@ const servidor = createServer(async (req, res) => {
           nome: item.nome,
           email: item.email,
           criadaEm: item.criadaEm instanceof Date ? item.criadaEm.toISOString() : null,
+          foto: fotoDaConta(item.dados),
           ...resumo,
         }
       })
