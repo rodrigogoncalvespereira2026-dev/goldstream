@@ -5267,6 +5267,31 @@ img {
   color: var(--text);
 }
 
+/* Partilhar com rótulo: o ícone sozinho passava despercebido. */
+.np-extra-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.np-extra-share > svg {
+  flex: none;
+}
+
+.np-extra-share:hover,
+.np-extra-share:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text);
+}
+
 .np-extra-note {
   position: absolute;
   bottom: -18px;

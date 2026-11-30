@@ -438,8 +438,14 @@ export function NowPlaying({ open, onClose }: NowPlayingProps) {
             </div>
 
             <div className="np-extras">
-              <button type="button" className="np-extra" onClick={share} aria-label="Partilhar música">
-                <ShareIcon size={22} />
+              <button
+                type="button"
+                className="np-extra np-extra-share"
+                onClick={share}
+                aria-label="Partilhar música"
+              >
+                <ShareIcon size={18} />
+                <span className="np-extra-label">Partilhar</span>
                 {copied && <span className="np-extra-note">Copiado</span>}
               </button>
               <button type="button" className="np-extra" onClick={() => setQueueOpen(true)} aria-label="Ver fila">
