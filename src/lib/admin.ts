@@ -29,6 +29,8 @@ export type ContaServidor = {
   nome: string
   email: string
   criadaEm: string | null
+  /** Nome que a pessoa pôs no perfil, quando é diferente do da conta. */
+  perfilNome: string | null
   /** Foto de perfil da conta (data URL), quando a pessoa escolheu uma. */
   foto: string | null
   playlists: number

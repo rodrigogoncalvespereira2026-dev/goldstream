@@ -6059,6 +6059,18 @@ img {
   gap: 8px;
 }
 
+.admin-name-text {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Nome da conta por baixo, quando a pessoa usa outro nome no perfil. */
+.admin-name-conta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .admin-avatar {
   flex: none;
   width: 24px;

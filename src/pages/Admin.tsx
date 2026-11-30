@@ -175,14 +175,19 @@ export function Admin({ navigate }: { navigate: Navigate }) {
                           <td>
                             <span className="admin-name">
                               <Avatar
-                                name={conta.nome}
+                                name={conta.perfilNome ?? conta.nome}
                                 photo={conta.foto ?? undefined}
                                 className="admin-avatar"
                               />
-                              <span>
-                                {conta.nome}
-                                {account && conta.id === account.id && (
-                                  <span className="admin-badge">sessão atual</span>
+                              <span className="admin-name-text">
+                                <span className="admin-name-perfil">
+                                  {conta.perfilNome ?? conta.nome}
+                                  {account && conta.id === account.id && (
+                                    <span className="admin-badge">sessão atual</span>
+                                  )}
+                                </span>
+                                {conta.perfilNome && conta.perfilNome !== conta.nome && (
+                                  <span className="admin-name-conta">{conta.nome}</span>
                                 )}
                               </span>
                             </span>

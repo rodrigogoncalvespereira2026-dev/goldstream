@@ -268,12 +268,17 @@ const lerJSON = (texto) => {
   }
 }
 
-/** Foto de perfil guardada na conta (data URL), ou null se não houver. */
-const fotoDaConta = (dados) => {
+/** Perfil guardado na conta: nome escolhido e foto (data URL). */
+const perfilDaConta = (dados) => {
   const perfil = lerJSON(dados?.['sonora:profile'] ?? null)
+  const nome = typeof perfil?.name === 'string' ? perfil.name.trim().slice(0, 80) : ''
   const foto = typeof perfil?.photo === 'string' ? perfil.photo : ''
-  // Só imagens em data URL e com um teto de tamanho, para a lista não inchar.
-  return foto.startsWith('data:image') && foto.length <= 400000 ? foto : null
+  return {
+    // "Ouvinte" é o nome por omissão da app: não conta como nome escolhido.
+    nome: nome && nome.toLowerCase() !== 'ouvinte' ? nome : null,
+    // Só imagens em data URL e com um teto de tamanho, para a lista não inchar.
+    foto: foto.startsWith('data:image') && foto.length <= 400000 ? foto : null,
+  }
 }
 
 const resumirDados = (dados) => {
@@ -629,6 +634,7 @@ const servidor = createServer(async (req, res) => {
 
       const contasPublicas = lista.map((item) => {
         const resumo = resumirDados(item.dados)
+        const perfil = perfilDaConta(item.dados)
         totalPlaylists += resumo.playlists
         totalMusicas += resumo.musicas
         totalGostos += resumo.gostos
@@ -639,7 +645,8 @@ const servidor = createServer(async (req, res) => {
           nome: item.nome,
           email: item.email,
           criadaEm: item.criadaEm instanceof Date ? item.criadaEm.toISOString() : null,
-          foto: fotoDaConta(item.dados),
+          perfilNome: perfil.nome,
+          foto: perfil.foto,
           ...resumo,
         }
       })
