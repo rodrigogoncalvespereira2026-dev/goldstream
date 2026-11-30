@@ -70,8 +70,8 @@ export function Settings({ navigate }: { navigate: Navigate }) {
         <p>Personaliza a app, gere a tua conta e escolhe como os teus dados são usados.</p>
       </header>
 
-      <label className="settings-search">
-        <SearchIcon size={16} />
+      <label className="search-field settings-search">
+        <SearchIcon size={18} />
         <input
           type="search"
           value={procura}

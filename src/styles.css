@@ -552,35 +552,10 @@ img {
   }
 }
 
+/* Procura nas definições: mesmo campo do TopBar (.search-field), só com margem própria. */
 .settings-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   max-width: 520px;
   margin: 0 0 18px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--muted);
-}
-
-.settings-search:focus-within {
-  border-color: rgba(255, 255, 255, 0.22);
-}
-
-.settings-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.settings-search input::placeholder {
-  color: var(--muted);
 }
 
 .settings-grid {
