@@ -72,8 +72,11 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
       setSeguir(false)
     }
     const aoPremir = (event: PointerEvent) => {
-      // A faixa à direita do conteúdo é a barra de rolagem do painel.
-      if (event.offsetX >= body.clientWidth) setSeguir(false)
+      // A faixa à direita do conteúdo é a barra de rolagem do painel. Compara-se
+      // em coordenadas do ecrã: o offsetX do evento não é de confiança.
+      const caixa = body.getBoundingClientRect()
+      const fimDoConteudo = caixa.left + body.clientLeft + body.clientWidth
+      if (event.clientX >= fimDoConteudo) setSeguir(false)
     }
     const teclasDeRolagem = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
     const aoTecla = (event: KeyboardEvent) => {
