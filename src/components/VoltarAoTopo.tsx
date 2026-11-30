@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpIcon } from './Icons'
 
 /** Quantos ecrãs de rolagem antes de o botão aparecer. */
-const ECRA_PARA_APARECER = 1.5
+const ECRA_PARA_APARECER = 1
 
 /** A rolagem da app vive neste contentor (ver App.tsx). */
 const contentorDeRolagem = (): HTMLElement | null =>
