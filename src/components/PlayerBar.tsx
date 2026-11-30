@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { TouchEvent as ReactTouchEvent } from 'react'
 import { formatTime } from '../lib/format'
 import { usePlayer, usePlayerTime } from '../lib/player'
@@ -23,6 +23,50 @@ import {
 } from './Icons'
 import { cx } from '../lib/format'
 import { useVideoAtivo } from '../lib/videoOpcao'
+
+/**
+ * Nome da faixa no player: quando não cabe, desliza em ciclo contínuo (o texto
+ * repete-se para a emenda não se notar). Quando cabe, fica quieto.
+ */
+function TituloRolante({ texto }: { texto: string }) {
+  const caixa = useRef<HTMLSpanElement>(null)
+  const [rolar, setRolar] = useState(false)
+  const [duracao, setDuracao] = useState(14)
+
+  useEffect(() => {
+    const medir = () => {
+      const el = caixa.current
+      if (!el) return
+      const primeiro = el.querySelector<HTMLElement>('.player-title-texto')
+      const largura = primeiro ? primeiro.offsetWidth : 0
+      const excesso = largura > el.clientWidth + 1
+      setRolar(excesso)
+      // ~45 px por segundo: devagar, mas vê-se o nome a passar.
+      if (excesso) setDuracao(Math.min(45, Math.max(9, Math.round(largura / 45))))
+    }
+    medir()
+    // A largura do player muda com a janela (e com a barra lateral).
+    const aoRedimensionar = () => window.requestAnimationFrame(medir)
+    window.addEventListener('resize', aoRedimensionar)
+    return () => window.removeEventListener('resize', aoRedimensionar)
+  }, [texto])
+
+  return (
+    <span ref={caixa} className={cx('player-title', rolar && 'is-rolar')}>
+      <span
+        className="player-title-track"
+        style={rolar ? { animationDuration: `${duracao}s` } : undefined}
+      >
+        <span className="player-title-texto">{texto}</span>
+        {rolar && (
+          <span className="player-title-texto" aria-hidden="true">
+            {texto}
+          </span>
+        )}
+      </span>
+    </span>
+  )
+}
 
 export function PlayerBar() {
   const {
@@ -93,7 +137,7 @@ export function PlayerBar() {
               >
                 <CoverImage className="player-art" src={current.cover} loading="eager" />
                 <span className="player-meta">
-                  <span className="player-title">{current.title}</span>
+                  <TituloRolante texto={current.title} />
                   <span className="player-artist">{current.artist}</span>
                 </span>
               </button>

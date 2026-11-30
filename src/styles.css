@@ -1694,11 +1694,43 @@ img {
 }
 
 .player-title {
+  display: block;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Nome maior do que o espaço: anda em ciclo, com o texto repetido. */
+.player-title.is-rolar {
+  text-overflow: clip;
+}
+
+.player-title-track {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.player-title.is-rolar .player-title-track {
+  animation: rolar-titulo linear infinite;
+  will-change: transform;
+}
+
+.player-title-texto {
+  display: inline-block;
+  white-space: nowrap;
+  /* Espaço entre o fim de uma volta e o início da seguinte. */
+  padding-right: 40px;
+}
+
+@keyframes rolar-titulo {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .player-artist {
