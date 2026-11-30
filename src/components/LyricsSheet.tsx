@@ -66,7 +66,7 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
   useEffect(() => {
     const body = bodyRef.current
     if (!body) return
-    const folha = body.closest('.lyrics-sheet')
+    const folha = body.closest<HTMLElement>('.lyrics-sheet')
     const aoMexer = () => {
       if (performance.now() < autoScrollAte.current) return
       setSeguir(false)
