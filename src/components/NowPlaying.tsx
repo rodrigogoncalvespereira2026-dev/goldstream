@@ -198,20 +198,20 @@ export function NowPlaying({ open, onClose }: NowPlayingProps) {
 
   const share = async () => {
     if (!current) return
-    const url = current.videoId
-      ? `https://www.youtube.com/watch?v=${current.videoId}`
-      : window.location.origin
+    // Só o link do vídeo conta como link da música: a página inicial da app não é.
+    const url = current.videoId ? `https://www.youtube.com/watch?v=${current.videoId}` : ''
+    const text = `A ouvir «${current.title}» de ${current.artist} na goldenstream`
     const data = {
       title: `${current.title} — ${current.artist}`,
-      text: `A ouvir «${current.title}» de ${current.artist} na goldenstream`,
-      url,
+      text,
+      ...(url ? { url } : {}),
     }
     try {
       if (navigator.share) {
         await navigator.share(data)
         return
       }
-      await navigator.clipboard.writeText(`${data.text} ${url}`)
+      await navigator.clipboard.writeText(url ? `${text} ${url}` : text)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
