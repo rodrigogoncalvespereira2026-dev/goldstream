@@ -59,19 +59,37 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
     autoScrollAte.current = performance.now() + 900
   }, [activeLineIndex, seguir])
 
-  // Roda ou dedo na letra = parar de seguir; o botão retoma.
+  // Qualquer gesto do utilizador na letra pausa o seguimento: roda, dedo,
+  // arrastar a barra de rolagem e setas/PageUp/PageDown/Home/End/Espaço.
+  // A rolagem automática do painel não dispara nenhum destes eventos, por isso
+  // parar não acontece por engano.
   useEffect(() => {
     const body = bodyRef.current
     if (!body) return
+    const folha = body.closest('.lyrics-sheet')
     const aoMexer = () => {
       if (performance.now() < autoScrollAte.current) return
       setSeguir(false)
     }
+    const aoPremir = (event: PointerEvent) => {
+      // A faixa à direita do conteúdo é a barra de rolagem do painel.
+      if (event.offsetX >= body.clientWidth) setSeguir(false)
+    }
+    const teclasDeRolagem = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
+    const aoTecla = (event: KeyboardEvent) => {
+      // Espaço/setas num botão da folha são dele, não da letra.
+      if ((event.target as HTMLElement | null)?.closest('button')) return
+      if (teclasDeRolagem.has(event.key)) setSeguir(false)
+    }
     body.addEventListener('wheel', aoMexer, { passive: true })
     body.addEventListener('touchmove', aoMexer, { passive: true })
+    body.addEventListener('pointerdown', aoPremir, { passive: true })
+    folha?.addEventListener('keydown', aoTecla)
     return () => {
       body.removeEventListener('wheel', aoMexer)
       body.removeEventListener('touchmove', aoMexer)
+      body.removeEventListener('pointerdown', aoPremir)
+      folha?.removeEventListener('keydown', aoTecla)
     }
   }, [lyrics])
 
