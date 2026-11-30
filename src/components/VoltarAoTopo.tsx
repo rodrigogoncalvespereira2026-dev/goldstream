@@ -34,7 +34,9 @@ export function VoltarAoTopo() {
       title="Voltar ao topo"
       onClick={() => {
         const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        contentorDeRolagem()?.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' })
+        // 'instant' e não 'auto': o .scroller tem scroll-behavior suave em CSS,
+        // e 'auto' herdava essa animação mesmo para quem pediu menos movimento.
+        contentorDeRolagem()?.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'instant' })
       }}
     >
       <ArrowUpIcon size={20} />
