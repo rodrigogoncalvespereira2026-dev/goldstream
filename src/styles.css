@@ -1712,14 +1712,9 @@ img {
   vertical-align: top;
 }
 
+/* A animação é feita no PlayerBar (com pausa no fim de cada volta). */
 .player-title.is-rolar .player-title-track {
-  animation: rolar-titulo linear infinite;
   will-change: transform;
-}
-
-/* Rato por cima do título: pára para se poder ler. */
-.player-title.is-pausado .player-title-track {
-  animation-play-state: paused;
 }
 
 .player-title-texto {
@@ -1729,14 +1724,7 @@ img {
   padding-right: 40px;
 }
 
-@keyframes rolar-titulo {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
+
 
 .player-artist {
   font-size: 12px;

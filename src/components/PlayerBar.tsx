@@ -51,12 +51,16 @@ function useMovimentoReduzido(): boolean {
  */
 function TituloRolante({ texto }: { texto: string }) {
   const caixa = useRef<HTMLSpanElement>(null)
+  const trilho = useRef<HTMLSpanElement>(null)
+  const animacao = useRef<Animation | null>(null)
   const [rolar, setRolar] = useState(false)
   const [duracao, setDuracao] = useState(14)
   const [pausado, setPausado] = useState(false)
   const movimentoReduzido = useMovimentoReduzido()
   /** Só desliza se não couber e se o sistema não pediu menos movimento. */
   const deslizar = rolar && !movimentoReduzido
+  /** Segundos parado no fim de cada volta, antes de começar outra. */
+  const PAUSA_NO_FIM = 2
 
   useEffect(() => {
     const medir = () => {
@@ -76,17 +80,51 @@ function TituloRolante({ texto }: { texto: string }) {
     return () => window.removeEventListener('resize', aoRedimensionar)
   }, [texto, movimentoReduzido])
 
+  // Uma volta anda em `duracao` segundos e fica parada `PAUSA_NO_FIM` no fim; depois repete.
+  useEffect(() => {
+    const el = trilho.current
+    const atual = animacao.current
+    if (!el || !deslizar) {
+      atual?.cancel()
+      animacao.current = null
+      return
+    }
+    const total = duracao + PAUSA_NO_FIM
+    const parado = duracao / total
+    const anim = el.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-50%)', offset: parado },
+        { transform: 'translateX(-50%)' },
+      ],
+      { duration: total * 1000, iterations: Infinity, easing: 'linear' },
+    )
+    animacao.current = anim
+    return () => {
+      anim.cancel()
+      animacao.current = null
+    }
+  }, [deslizar, duracao])
+
+  // Rato por cima: pára sem perder o sítio; ao sair, continua de onde estava.
+  useEffect(() => {
+    const anim = animacao.current
+    if (!anim) return
+    if (pausado) anim.pause()
+    else anim.play()
+  }, [pausado, deslizar])
+
   return (
     <span
       ref={caixa}
-      className={cx('player-title', deslizar && 'is-rolar', deslizar && pausado && 'is-pausado')}
+      className={cx('player-title', deslizar && 'is-rolar')}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') setPausado(true)
       }}
       onPointerLeave={() => setPausado(false)}
     >
       {deslizar ? (
-        <span className="player-title-track" style={{ animationDuration: `${duracao}s` }}>
+        <span ref={trilho} className="player-title-track">
           <span className="player-title-texto">{texto}</span>
           <span className="player-title-texto" aria-hidden="true">
             {texto}
