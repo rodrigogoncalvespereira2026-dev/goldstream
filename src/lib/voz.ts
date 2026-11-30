@@ -66,7 +66,13 @@ async function pedirMicrofone(): Promise<string> {
   const media = navigator.mediaDevices
   if (!media?.getUserMedia) return ''
   try {
-    const fluxo = await media.getUserMedia({ audio: true })
+    const fluxo = await Promise.race([
+      media.getUserMedia({ audio: true }),
+      // Pedido pendente (diálogo que nunca responde) não pode prender o microfone: o
+      // reconhecimento de fala pede a autorização por si.
+      new Promise<null>((responder) => setTimeout(() => responder(null), 4000)),
+    ])
+    if (!fluxo) return ''
     fluxo.getTracks().forEach((pista) => pista.stop())
     return ''
   } catch (falha) {
@@ -206,11 +212,7 @@ export function useEscuta(aoOuvir: (texto: string) => void) {
 
     const ponte = ponteNativa()
     if (ponte && nativoDisponivel()) {
-      const bloqueio = await pedirMicrofone()
-      if (bloqueio) {
-        avisar(bloqueio)
-        return
-      }
+      // Quem pede o microfone é o diálogo do Android: a página não se mete no caminho.
       if (nativo.current) return
       ouvirNativo(ponte)
       return
