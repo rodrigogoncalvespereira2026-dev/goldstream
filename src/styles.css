@@ -1717,6 +1717,11 @@ img {
   will-change: transform;
 }
 
+/* Rato por cima do título: pára para se poder ler. */
+.player-title.is-pausado .player-title-track {
+  animation-play-state: paused;
+}
+
 .player-title-texto {
   display: inline-block;
   white-space: nowrap;

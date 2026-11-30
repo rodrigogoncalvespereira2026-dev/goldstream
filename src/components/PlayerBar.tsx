@@ -24,21 +24,46 @@ import {
 import { cx } from '../lib/format'
 import { useVideoAtivo } from '../lib/videoOpcao'
 
+/** O sistema pediu para reduzir as animações? */
+function useMovimentoReduzido(): boolean {
+  const consulta = () =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null
+  const [reduzido, setReduzido] = useState(() => Boolean(consulta()?.matches))
+
+  useEffect(() => {
+    const media = consulta()
+    if (!media) return
+    const aoMudar = () => setReduzido(media.matches)
+    aoMudar()
+    media.addEventListener('change', aoMudar)
+    return () => media.removeEventListener('change', aoMudar)
+  }, [])
+
+  return reduzido
+}
+
 /**
  * Nome da faixa no player: quando não cabe, desliza em ciclo contínuo (o texto
- * repete-se para a emenda não se notar). Quando cabe, fica quieto.
+ * repete-se para a emenda não se notar). Quando cabe, fica quieto. Com
+ * "reduzir movimento" no sistema, ou com o rato por cima, não desliza.
  */
 function TituloRolante({ texto }: { texto: string }) {
   const caixa = useRef<HTMLSpanElement>(null)
   const [rolar, setRolar] = useState(false)
   const [duracao, setDuracao] = useState(14)
+  const [pausado, setPausado] = useState(false)
+  const movimentoReduzido = useMovimentoReduzido()
+  /** Só desliza se não couber e se o sistema não pediu menos movimento. */
+  const deslizar = rolar && !movimentoReduzido
 
   useEffect(() => {
     const medir = () => {
       const el = caixa.current
       if (!el) return
       const primeiro = el.querySelector<HTMLElement>('.player-title-texto')
-      const largura = primeiro ? primeiro.offsetWidth : 0
+      const largura = primeiro ? primeiro.offsetWidth : el.scrollWidth
       const excesso = largura > el.clientWidth + 1
       setRolar(excesso)
       // ~45 px por segundo: devagar, mas vê-se o nome a passar.
@@ -49,21 +74,28 @@ function TituloRolante({ texto }: { texto: string }) {
     const aoRedimensionar = () => window.requestAnimationFrame(medir)
     window.addEventListener('resize', aoRedimensionar)
     return () => window.removeEventListener('resize', aoRedimensionar)
-  }, [texto])
+  }, [texto, movimentoReduzido])
 
   return (
-    <span ref={caixa} className={cx('player-title', rolar && 'is-rolar')}>
-      <span
-        className="player-title-track"
-        style={rolar ? { animationDuration: `${duracao}s` } : undefined}
-      >
-        <span className="player-title-texto">{texto}</span>
-        {rolar && (
+    <span
+      ref={caixa}
+      className={cx('player-title', deslizar && 'is-rolar', deslizar && pausado && 'is-pausado')}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setPausado(true)
+      }}
+      onPointerLeave={() => setPausado(false)}
+    >
+      {deslizar ? (
+        <span className="player-title-track" style={{ animationDuration: `${duracao}s` }}>
+          <span className="player-title-texto">{texto}</span>
           <span className="player-title-texto" aria-hidden="true">
             {texto}
           </span>
-        )}
-      </span>
+        </span>
+      ) : (
+        // Sem deslizar o texto é simples, para o corte com reticências funcionar.
+        texto
+      )}
     </span>
   )
 }
