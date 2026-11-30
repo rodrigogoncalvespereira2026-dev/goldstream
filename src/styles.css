@@ -5597,6 +5597,23 @@ img {
   margin: 32px 20px 0;
 }
 
+/* "Seguir a letra": retoma a rolagem automática depois de o utilizador ler à frente. */
+.lyrics-follow-row {
+  display: flex;
+  justify-content: center;
+  padding: 6px 18px 0;
+}
+
+.lyrics-follow {
+  padding: 7px 14px;
+  border: 1px solid rgba(29, 185, 84, 0.45);
+  border-radius: 999px;
+  background: rgba(29, 185, 84, 0.16);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* Acertar o tempo da letra: vídeos do YouTube com introdução diferente da
    versão de áudio deixam a letra adiantada ou atrasada. */
 .lyrics-sync {

@@ -13,12 +13,17 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
   const [loading, setLoading] = useState(true)
   const bodyRef = useRef<HTMLDivElement | null>(null)
   const activeLineRef = useRef<HTMLParagraphElement | null>(null)
+  // Ler à frente sem a letra saltar de volta: a rolagem automática pausa
+  // enquanto o dedo (ou a roda) mexe, e volta com o botão "Seguir a letra".
+  const [seguir, setSeguir] = useState(true)
+  const autoScrollAte = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
     setLyrics(null)
     setSyncedLines([])
+    setSeguir(true)
     void fetchLyrics(track, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
@@ -41,6 +46,7 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
 
   // A letra acompanha a música: a linha ativa fica sempre ao centro da folha.
   useEffect(() => {
+    if (!seguir) return
     const body = bodyRef.current
     const line = activeLineRef.current
     if (!body || !line || activeLineIndex < 0) return
@@ -49,7 +55,25 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
     const target =
       body.scrollTop + (lineRect.top - bodyRect.top) - body.clientHeight / 2 + lineRect.height / 2
     body.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
-  }, [activeLineIndex])
+    // Enquanto a animação corre, a roda não conta como "o utilizador mexeu".
+    autoScrollAte.current = performance.now() + 900
+  }, [activeLineIndex, seguir])
+
+  // Roda ou dedo na letra = parar de seguir; o botão retoma.
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    const aoMexer = () => {
+      if (performance.now() < autoScrollAte.current) return
+      setSeguir(false)
+    }
+    body.addEventListener('wheel', aoMexer, { passive: true })
+    body.addEventListener('touchmove', aoMexer, { passive: true })
+    return () => {
+      body.removeEventListener('wheel', aoMexer)
+      body.removeEventListener('touchmove', aoMexer)
+    }
+  }, [lyrics])
 
   // Fechar com Escape, como qualquer folha.
   useEffect(() => {
@@ -135,6 +159,14 @@ export function LyricsSheet({ track, onClose }: { track: Track; onClose: () => v
                 ))
               )}
             </div>
+          </div>
+        )}
+
+        {!seguir && syncedLines.length > 0 && (
+          <div className="lyrics-follow-row">
+            <button type="button" className="lyrics-follow" onClick={() => setSeguir(true)}>
+              Seguir a letra
+            </button>
           </div>
         )}
 
