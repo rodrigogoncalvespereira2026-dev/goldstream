@@ -77,8 +77,8 @@ android {
         minSdk = 26
         targetSdk = 36
         applicationId "co.median.android.abdmyxd"
-        versionCode 8
-        versionName "1.0.5"
+        versionCode 9
+        versionName "1.0.6"
         vectorDrawables.useSupportLibrary = true
 
         manifestPlaceholders = [manifestApplicationId: "${applicationId}",

@@ -191,6 +191,7 @@ public class MainActivity extends AppCompatActivity implements
     private boolean restoreBrightnessOnNavigation = false;
     private ActivityResultLauncher<String> requestPermissionLauncher;
     private ActivityResultLauncher<Intent> appBrowserActivityLauncher;
+    private ActivityResultLauncher<Intent> vozActivityLauncher;
     private String deviceInfoCallback = "";
     private boolean flagThemeConfigurationChange = false;
     private boolean isContentReady;
@@ -359,6 +360,10 @@ public class MainActivity extends AppCompatActivity implements
                     String callback = LeanUtils.createJsForCallback(CALLBACK_APP_BROWSER_CLOSED, null);
                     runJavascript(callback);
                 });
+        // Pesquisa por voz: o diálogo do reconhecedor nativo devolve o texto à página.
+        this.vozActivityLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> VoiceBridge.handleResult(result.getResultCode(), result.getData()));
 
         this.locationServiceHelper = new LocationServiceHelper(this);
 
@@ -506,6 +511,8 @@ public class MainActivity extends AppCompatActivity implements
         this.mWebviewContainer.setupWebview(this, isRoot);
         // Ponte página <-> aviso da música (antes de carregar a página).
         WebAudioBridge.attach(this, this.mWebview);
+        // Ponte página <-> reconhecedor de voz do sistema.
+        VoiceBridge.attach(this, this.mWebview, this.vozActivityLauncher);
 
         if (!MedianConfig.get().getConfigRoot().getServices().getGeckoView().getActive()) {
             // Shows the navigation bars when the user continues scrolling at the end of the page
@@ -1302,6 +1309,7 @@ public class MainActivity extends AppCompatActivity implements
         this.isPoolWebview = isPoolWebview;
         this.mWebview = newWebview;
         WebAudioBridge.attach(this, newWebview);
+        VoiceBridge.attach(this, newWebview, this.vozActivityLauncher);
 
         if (this.postLoadJavascript != null) {
             runJavascript(this.postLoadJavascript);

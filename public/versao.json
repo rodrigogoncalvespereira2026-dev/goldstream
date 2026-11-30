@@ -1,8 +1,8 @@
 {
-  "versao": "1.0.5",
-  "codigo": 8,
+  "versao": "1.0.6",
+  "codigo": 9,
   "novidades": [
-    "A app passa a pedir autorização do microfone, para a pesquisa por voz.",
-    "Pesquisa por voz: fala o nome da música em vez de escrever."
+    "Pesquisa por voz dentro da app: toca no microfone e fala o nome da música.",
+    "O texto reconhecido vai direito para a pesquisa."
   ]
 }

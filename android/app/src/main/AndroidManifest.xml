@@ -68,6 +68,11 @@
             <action android:name="android.intent.action.CHOOSER" />
         </intent>
 
+        <!-- Reconhecimento de voz do sistema (pesquisa por voz) -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+
         <!-- Browser -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

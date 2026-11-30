@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * Reconhecimento de fala do browser (Web Speech API). Não existe em todos os
- * WebViews: onde não houver, o botão do microfone nem aparece.
+ * Reconhecimento de fala. Dentro do APK quem ouve é o reconhecedor nativo do Android
+ * (o WebView não tem a Web Speech API); no browser usa-se a API do próprio browser.
+ * Onde não houver nenhum dos dois, o botão do microfone não aparece.
  */
 type ResultadoVoz = { results?: ArrayLike<ArrayLike<{ transcript?: string }>> }
 type ErroVoz = { error?: string }
@@ -22,6 +23,11 @@ type Reconhecimento = {
 
 type ConstrutorVoz = new () => Reconhecimento
 
+/** Ponte injetada no APK (VoiceBridge.java). */
+type PonteVozNativa = { disponivel?: () => boolean; ouvir?: () => void }
+/** Resposta do reconhecedor nativo: texto dito ou o motivo de não haver texto. */
+type RespostaNativa = { texto?: string; erro?: string }
+
 const construtor = (): ConstrutorVoz | null => {
   if (typeof window === 'undefined') return null
   const janela = window as unknown as {
@@ -31,8 +37,24 @@ const construtor = (): ConstrutorVoz | null => {
   return janela.SpeechRecognition ?? janela.webkitSpeechRecognition ?? null
 }
 
-/** Este browser sabe ouvir voz humana? */
-export const vozDisponivel = (): boolean => Boolean(construtor())
+const ponteNativa = (): PonteVozNativa | null => {
+  if (typeof window === 'undefined') return null
+  const ponte = (window as unknown as { GoldStreamVoz?: PonteVozNativa }).GoldStreamVoz
+  return ponte && typeof ponte.ouvir === 'function' ? ponte : null
+}
+
+const nativoDisponivel = (): boolean => {
+  const ponte = ponteNativa()
+  if (!ponte) return false
+  try {
+    return ponte.disponivel ? ponte.disponivel() !== false : true
+  } catch {
+    return false
+  }
+}
+
+/** Este aparelho sabe ouvir voz humana? */
+export const vozDisponivel = (): boolean => nativoDisponivel() || Boolean(construtor())
 
 /**
  * Pede a autorização do microfone ao sistema. O reconhecimento de fala costuma
@@ -76,6 +98,8 @@ export function useEscuta(aoOuvir: (texto: string) => void) {
   const [aOuvir, setAOuvir] = useState(false)
   const [aviso, setAviso] = useState('')
   const reconhecimento = useRef<Reconhecimento | null>(null)
+  /** O diálogo de voz do Android está aberto (a espera é feita pelo sistema). */
+  const nativo = useRef(false)
   const temporizador = useRef<number | null>(null)
   /** Sem resposta nenhuma, a escuta tem de acabar: senão o botão ficava a piscar. */
   const limite = useRef<number | null>(null)
@@ -100,26 +124,95 @@ export function useEscuta(aoOuvir: (texto: string) => void) {
     temporizador.current = window.setTimeout(() => setAviso(''), 4000)
   }, [])
 
+  const esquecerNativo = useCallback(() => {
+    nativo.current = false
+    delete (window as unknown as { __goldstreamVozResultado?: unknown }).__goldstreamVozResultado
+  }, [])
+
   const parar = useCallback(() => {
     limparLimite()
     reconhecimento.current?.stop()
     reconhecimento.current = null
+    esquecerNativo()
     setAOuvir(false)
-  }, [])
+  }, [esquecerNativo])
 
   useEffect(
     () => () => {
       reconhecimento.current?.abort()
       reconhecimento.current = null
+      nativo.current = false
+      delete (window as unknown as { __goldstreamVozResultado?: unknown }).__goldstreamVozResultado
       limparTemporizador()
       limparLimite()
     },
     [],
   )
 
+  /** Dentro do APK: o diálogo do Android reconhece a voz e devolve o texto. */
+  const ouvirNativo = useCallback(
+    (ponte: PonteVozNativa) => {
+      let terminado = false
+      const fim = () => {
+        terminado = true
+        limparLimite()
+        esquecerNativo()
+        setAOuvir(false)
+      }
+      const janela = window as unknown as {
+        __goldstreamVozResultado?: (resposta: RespostaNativa) => void
+      }
+      janela.__goldstreamVozResultado = (resposta) => {
+        if (terminado) return
+        fim()
+        const texto = (resposta?.texto ?? '').trim()
+        if (texto) {
+          aoOuvir(texto)
+          return
+        }
+        const erro = resposta?.erro ?? ''
+        if (erro === 'cancelado') return
+        if (erro === 'sem_reconhecedor') {
+          avisar('Este aparelho não ouve voz')
+          return
+        }
+        avisar('Não ouvi nada — fala outra vez')
+      }
+      try {
+        ponte.ouvir?.()
+        nativo.current = true
+        setAviso('')
+        setAOuvir(true)
+        limparLimite()
+        // O sistema pode ficar à espera de voz: o limite só existe para o botão não colar.
+        limite.current = window.setTimeout(() => {
+          if (terminado) return
+          fim()
+          avisar('Não ouvi nada — fala outra vez')
+        }, 20000)
+      } catch {
+        fim()
+        avisar('Não consegui ouvir — escreve o nome da música')
+      }
+    },
+    [aoOuvir, avisar, esquecerNativo],
+  )
+
   const alternar = useCallback(async () => {
-    if (reconhecimento.current) {
+    if (reconhecimento.current || nativo.current) {
       parar()
+      return
+    }
+
+    const ponte = ponteNativa()
+    if (ponte && nativoDisponivel()) {
+      const bloqueio = await pedirMicrofone()
+      if (bloqueio) {
+        avisar(bloqueio)
+        return
+      }
+      if (nativo.current) return
+      ouvirNativo(ponte)
       return
     }
 
@@ -173,7 +266,7 @@ export function useEscuta(aoOuvir: (texto: string) => void) {
     } catch {
       avisar('Não consegui ouvir — escreve o nome da música')
     }
-  }, [aoOuvir, avisar, parar])
+  }, [aoOuvir, avisar, ouvirNativo, parar])
 
   return { disponivel: vozDisponivel(), aOuvir, aviso, alternar }
 }
