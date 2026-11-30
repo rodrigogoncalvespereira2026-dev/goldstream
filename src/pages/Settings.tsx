@@ -4,6 +4,7 @@ import { Section } from '../components/Cards'
 import { DownloadIcon, RefreshIcon, SearchIcon, SparkleIcon, UserIcon } from '../components/Icons'
 import { NativeDebugLog } from '../components/NativeDebugLog'
 import { YouTubeLink } from '../components/YouTubeLink'
+import { VoltarAoTopo } from '../components/VoltarAoTopo'
 import { BACKGROUNDS, useBackground } from '../lib/backgrounds'
 import {
   downloadUpdate,
@@ -397,6 +398,8 @@ export function Settings({ navigate }: { navigate: Navigate }) {
       {semResultados && (
         <p className="settings-note">Nada nas definições corresponde a "{procura}".</p>
       )}
+
+      <VoltarAoTopo />
     </div>
   )
 }

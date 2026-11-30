@@ -522,6 +522,36 @@ img {
   line-height: 1.5;
 }
 
+/* Voltar ao topo (Definições, Perfil): aparece só depois de rolar uns ecrãs. */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--player-h) + var(--mobile-nav-h) + 16px);
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 18, 18, 0.86);
+  color: var(--text);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.to-top:hover {
+  background: rgba(38, 38, 38, 0.94);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 760px) {
+  .to-top {
+    right: 14px;
+  }
+}
+
 .settings-search {
   display: flex;
   align-items: center;

@@ -147,6 +147,12 @@ export const ArrowLeftIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+export const ArrowUpIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="m5 14.5 7-7 7 7" />
+  </svg>
+)
+
 export const ArrowRightIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
     <path d="m9.5 5 7 7-7 7" />

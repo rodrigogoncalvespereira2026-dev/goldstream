@@ -7,6 +7,7 @@ import { formatListening, useStats } from '../lib/stats'
 import { usePlayer } from '../lib/player'
 import { Avatar } from '../components/Avatar'
 import { Section } from '../components/Cards'
+import { VoltarAoTopo } from '../components/VoltarAoTopo'
 import { CoverImage } from '../components/CoverImage'
 import {
   CheckIcon,
@@ -262,6 +263,8 @@ export function Profile({ navigate }: { navigate: Navigate }) {
       <p className="page-footer">
         <UserIcon size={14} /> Perfil e estatísticas guardados só neste dispositivo.
       </p>
+
+      <VoltarAoTopo />
     </div>
   )
 }
