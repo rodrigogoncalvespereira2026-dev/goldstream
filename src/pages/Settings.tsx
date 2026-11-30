@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Section } from '../components/Cards'
-import { DownloadIcon, RefreshIcon, SparkleIcon, UserIcon } from '../components/Icons'
+import { DownloadIcon, RefreshIcon, SearchIcon, SparkleIcon, UserIcon } from '../components/Icons'
 import { NativeDebugLog } from '../components/NativeDebugLog'
 import { YouTubeLink } from '../components/YouTubeLink'
 import { BACKGROUNDS, useBackground } from '../lib/backgrounds'
@@ -22,8 +22,19 @@ import { useTikTokAtivo } from '../lib/tiktokOpcao'
 import { useNpTransparente } from '../lib/npTransparente'
 import type { Navigate } from '../lib/nav'
 
+/** Texto comparável: sem acentos e em minúsculas, para procurar "imagem" achar "imagem". */
+const normalizar = (texto: string): string =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+
 export function Settings({ navigate }: { navigate: Navigate }) {
   const [updateNote, setUpdateNote] = useState('')
+  const [procura, setProcura] = useState('')
+  const [semResultados, setSemResultados] = useState(false)
+  const grelha = useRef<HTMLDivElement>(null)
   const [background] = useBackground()
   const currentBackground = BACKGROUNDS.find((item) => item.id === background)
   const account = useAccount()
@@ -35,6 +46,21 @@ export function Settings({ navigate }: { navigate: Navigate }) {
     ? `Analytics ${consent.analytics ? 'permitido' : 'recusado'} · Retargeting ${consent.retargeting ? 'permitido' : 'recusado'}`
     : 'Ainda não escolhido'
 
+  // Procurar nas definições: esconde os cartões que não têm o texto procurado.
+  useEffect(() => {
+    const raiz = grelha.current
+    if (!raiz) return
+    const alvo = normalizar(procura)
+    const cartoes = Array.from(raiz.querySelectorAll<HTMLElement>('.settings-card'))
+    let visiveis = 0
+    cartoes.forEach((cartao) => {
+      const combina = !alvo || normalizar(cartao.textContent ?? '').includes(alvo)
+      cartao.hidden = !combina
+      if (combina) visiveis += 1
+    })
+    setSemResultados(Boolean(alvo) && visiveis === 0)
+  }, [procura])
+
   return (
     <div className="settings-page">
       <header className="settings-intro">
@@ -43,7 +69,18 @@ export function Settings({ navigate }: { navigate: Navigate }) {
         <p>Personaliza a app, gere a tua conta e escolhe como os teus dados são usados.</p>
       </header>
 
-      <div className="settings-grid">
+      <label className="settings-search">
+        <SearchIcon size={16} />
+        <input
+          type="search"
+          value={procura}
+          onChange={(event) => setProcura(event.target.value)}
+          placeholder="Procurar nas definições"
+          aria-label="Procurar nas definições"
+        />
+      </label>
+
+      <div className="settings-grid" ref={grelha}>
         <div className="settings-card">
           <Section title="Conta" note={account?.email ?? 'Sessão aberta'}>
             <p className="settings-note">
@@ -356,6 +393,10 @@ export function Settings({ navigate }: { navigate: Navigate }) {
           </Section>
         </div>
       </div>
+
+      {semResultados && (
+        <p className="settings-note">Nada nas definições corresponde a "{procura}".</p>
+      )}
     </div>
   )
 }

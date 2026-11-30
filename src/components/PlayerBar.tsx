@@ -21,7 +21,7 @@ import {
   VideoIcon,
   VolumeIcon,
 } from './Icons'
-import { cx } from '../lib/format'
+import { cx, plural } from '../lib/format'
 import { useVideoAtivo } from '../lib/videoOpcao'
 
 /** O sistema pediu para reduzir as animações? */
@@ -313,7 +313,7 @@ export function PlayerBar() {
           type="button"
           className={cx('icon-button', 'player-queue', queue.length > 0 && 'has-queue')}
           onClick={() => setQueueOpen(true)}
-          aria-label={`Abrir fila${queue.length ? ` · ${queue.length} músicas` : ''}`}
+          aria-label={`Abrir fila${queue.length ? ` · ${plural(queue.length, 'música', 'músicas')}` : ''}`}
           title="Abrir fila"
         >
           <QueueIcon size={19} />
