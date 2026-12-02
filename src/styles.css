@@ -5888,6 +5888,54 @@ img {
   color: var(--accent);
 }
 
+/* No telemóvel a fila ocupa o ecrã e sai com um gesto para baixo, como o
+   "Agora tocando". No computador continua a ser uma folha ao centro. */
+
+/* A fila é desenhada fora do "Agora tocando" (portal), por isso tem de ficar
+   à frente dele. */
+.queue-backdrop {
+  z-index: 120;
+}
+
+.queue-handle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sheet-backdrop.queue-backdrop {
+    padding: 0;
+    background: transparent;
+  }
+
+  .queue-sheet {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    padding-top: env(safe-area-inset-top, 0px);
+    border-radius: 0;
+    background: #161616;
+    box-shadow: none;
+  }
+
+  .queue-handle {
+    display: block;
+    flex: none;
+    width: 44px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .queue-head {
+    padding-top: 12px;
+  }
+
+  .queue-actions {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Registo do motor nativo, dentro das Definições (ver NativeDebugLog). */
 .native-log {
   display: flex;

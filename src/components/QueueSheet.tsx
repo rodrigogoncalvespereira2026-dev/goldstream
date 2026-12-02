@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import type { TouchEvent as ReactTouchEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { ALBUMS, PLAYLISTS, getTrack } from '../lib/catalog'
 import { cx, formatTime, plural } from '../lib/format'
 import { usePlayer } from '../lib/player'
@@ -25,6 +27,13 @@ export function QueueSheet({ onClose }: { onClose: () => void }) {
     durations,
   } = usePlayer()
   const [showTimer, setShowTimer] = useState(false)
+
+  // Deslizar para baixo fecha a fila, como no ecrã "Agora tocando".
+  const listaRef = useRef<HTMLDivElement>(null)
+  const dragStart = useRef<number | null>(null)
+  const [dragY, setDragY] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [closing, setClosing] = useState(false)
 
   const label = useMemo(() => {
     if (!queue.length) return 'A tua fila'
@@ -96,15 +105,69 @@ export function QueueSheet({ onClose }: { onClose: () => void }) {
     )
   }
 
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet queue-sheet" role="dialog" aria-label="Fila" onClick={(event) => event.stopPropagation()}>
+  const fechar = () => {
+    setClosing(true)
+    window.setTimeout(onClose, 200)
+  }
+
+  const resetDrag = () => {
+    dragStart.current = null
+    setDragging(false)
+    setDragY(0)
+  }
+
+  const aoTocar = (event: ReactTouchEvent) => {
+    if (event.touches.length !== 1) return
+    // Só arrasta a folha quando a lista já está no topo; senão está a rolar.
+    if ((listaRef.current?.scrollTop ?? 0) > 0) return
+    dragStart.current = event.touches[0].clientY
+    setDragging(true)
+  }
+
+  const aoArrastar = (event: ReactTouchEvent) => {
+    if (dragStart.current === null) return
+    const delta = event.touches[0].clientY - dragStart.current
+    // Para baixo acompanha o dedo; para cima oferece resistência.
+    setDragY(delta > 0 ? delta : delta * 0.25)
+  }
+
+  const aoLargar = () => {
+    if (dragStart.current === null) return
+    dragStart.current = null
+    if (dragY > 110) {
+      setDragging(false)
+      setClosing(true)
+      window.setTimeout(onClose, 200)
+      return
+    }
+    resetDrag()
+  }
+
+  // Fora do "Agora tocando": aquela folha tem transform e a fila deixaria de
+  // ficar colada ao ecrã quando a página está rolada.
+  return createPortal(
+    <div className="sheet-backdrop queue-backdrop" onClick={onClose}>
+      <div
+        className="sheet queue-sheet"
+        role="dialog"
+        aria-label="Fila"
+        onTouchStart={aoTocar}
+        onTouchMove={aoArrastar}
+        onTouchEnd={aoLargar}
+        onTouchCancel={resetDrag}
+        onClick={(event) => event.stopPropagation()}
+        style={{
+          transform: closing ? 'translateY(100%)' : `translateY(${Math.max(0, dragY)}px)`,
+          transition: dragging ? 'none' : 'transform 0.22s ease',
+        }}
+      >
+        <span className="queue-handle" aria-hidden="true" />
         <div className="sheet-head queue-head">
           <div>
             <h2>Fila</h2>
             <p className="queue-context">{contexto}</p>
           </div>
-          <button type="button" className="sheet-close" onClick={onClose} aria-label="Fechar fila">
+          <button type="button" className="sheet-close" onClick={fechar} aria-label="Fechar fila">
             ×
           </button>
         </div>
@@ -112,7 +175,7 @@ export function QueueSheet({ onClose }: { onClose: () => void }) {
         {items.length === 0 ? (
           <p className="sheet-empty queue-empty">A fila está vazia. Escolhe uma música para começar.</p>
         ) : (
-          <div className="queue-scroll">
+          <div className="queue-scroll" ref={listaRef}>
             {current && (
               <section className="queue-section">
                 <h3 className="queue-label">A tocar agora</h3>
@@ -199,6 +262,7 @@ export function QueueSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
