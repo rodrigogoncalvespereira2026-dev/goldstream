@@ -489,18 +489,18 @@ export function NowPlaying({ open, onClose }: NowPlayingProps) {
               </section>
             )}
 
-            {queue.length > 1 && (
+            {queue.length - queueIndex - 1 > 0 && (
               <section className="np-queue">
                 <h3 className="np-queue-title">
-                  <QueueIcon size={16} /> A seguir · {queue.length - queueIndex - 1} na fila
+                  <QueueIcon size={16} /> A seguir
                 </h3>
                 <ul className="np-queue-list">
-                  {queue.slice(0, Math.min(queue.length, queueIndex + 4)).map((id, index) => {
+                  {queue.slice(queueIndex + 1, queueIndex + 4).map((id, offset) => {
                     const track = getTrack(id)
                     if (!track) return null
-                    const active = index === queueIndex
+                    const index = queueIndex + 1 + offset
                     return (
-                      <li key={`${id}-${index}`} className={cx('np-queue-row', active && 'is-current')}>
+                      <li key={`${id}-${index}`} className="np-queue-row">
                         <button
                           type="button"
                           className="np-queue-play"
@@ -512,7 +512,6 @@ export function NowPlaying({ open, onClose }: NowPlayingProps) {
                             <strong>{track.title}</strong>
                             <span>{track.artist}</span>
                           </span>
-                          {active && <span className="np-queue-now">A tocar</span>}
                         </button>
                         <button
                           type="button"
