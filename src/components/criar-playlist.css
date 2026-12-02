@@ -2,6 +2,11 @@
   flex: none;
 }
 
+/* Ao lado do título da secção, alinhado ao centro e não à linha de base. */
+.section-head .criar-playlist-trigger {
+  align-self: center;
+}
+
 .criar-playlist-sub {
   margin: 4px 0 0;
   color: var(--muted);

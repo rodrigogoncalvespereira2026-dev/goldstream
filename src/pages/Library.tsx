@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ALBUMS, PLAYLISTS } from '../lib/catalog'
-import { HeartIcon, MusicNoteIcon, PlayIcon, PlusIcon, TrashIcon } from '../components/Icons'
+import { HeartIcon, MusicNoteIcon, PlayIcon, TrashIcon } from '../components/Icons'
+import { BotaoCriarPlaylist } from '../components/criar-playlist'
 import { createPlaylist, deletePlaylist, useUserPlaylists } from '../lib/userPlaylists'
 import { useHidden } from '../lib/hidden'
 import { cx, plural } from '../lib/format'
@@ -14,7 +15,6 @@ export function Library({ navigate }: { navigate: Navigate }) {
   const { liked, playQueue } = usePlayer()
   const mine = useUserPlaylists()
   const [filter, setFilter] = useState<Filter>('all')
-  const [newName, setNewName] = useState('')
   /** Playlist a pedir confirmação para apagar (a confirmação é nossa, o
    *  window.confirm não abre no WebView do APK). */
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -62,29 +62,15 @@ export function Library({ navigate }: { navigate: Navigate }) {
         <section className="section">
           <div className="section-head">
             <h2>Playlists</h2>
-          </div>
-          <form
-            className="library-create"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!newName.trim()) return
-              fecharTeclado()
-              const created = createPlaylist(newName)
-              setNewName('')
-              navigate({ type: 'mine', id: created.id })
-            }}
-          >
-            <input
-              value={newName}
-              onChange={(event) => setNewName(event.target.value)}
-              placeholder="Nome da nova playlist"
-              aria-label="Nome da nova playlist"
-              maxLength={40}
+            <BotaoCriarPlaylist
+              existentes={mine.map((playlist) => playlist.name)}
+              criar={(nome) => {
+                fecharTeclado()
+                const created = createPlaylist(nome)
+                navigate({ type: 'mine', id: created.id })
+              }}
             />
-            <button type="submit" className="ghost-button">
-              <PlusIcon size={15} /> Criar playlist
-            </button>
-          </form>
+          </div>
 
           <div className="library-rows">
             <div

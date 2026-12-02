@@ -5192,22 +5192,6 @@ img {
   color: var(--text);
 }
 
-.library-create {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.library-create input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #3a3a3a;
-  background: #141414;
-  color: var(--text);
-}
-
 .mine-thumb {
   display: grid;
   place-items: center;
