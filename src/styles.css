@@ -552,10 +552,96 @@ img {
   }
 }
 
-/* Procura nas definições: mesmo campo do TopBar (.search-field), só com margem própria. */
-.settings-search {
-  max-width: 520px;
-  margin: 0 0 18px;
+/* Definições em secções: cada linha abre a sua página, como num telemóvel. */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 660px);
+}
+
+.settings-group {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.settings-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.settings-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.settings-row-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+}
+
+.settings-row-icon.is-avatar {
+  background: none;
+}
+
+.settings-row-icon.is-avatar .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+
+.settings-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-row-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-row-text small {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-row-chevron {
+  flex: none;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.settings-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 660px);
 }
 
 .settings-grid {

@@ -54,6 +54,7 @@ function Shell() {
   const [pointer, setPointer] = useState(0)
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  const [procuraDefinicoes, setProcuraDefinicoes] = useState('')
   const scrollerRef = useRef<HTMLDivElement>(null)
 
   const view = history[pointer] ?? history[0]
@@ -147,7 +148,14 @@ function Shell() {
       case 'library':
         return <Library navigate={navigate} />
       case 'settings':
-        return <Settings navigate={navigate} />
+        return (
+          <Settings
+            navigate={navigate}
+            section={view.id}
+            procura={procuraDefinicoes}
+            aoMudarProcura={setProcuraDefinicoes}
+          />
+        )
       case 'admin':
         return <Admin navigate={navigate} />
       case 'profile':
@@ -200,6 +208,12 @@ function Shell() {
               onBack={back}
               onForward={forward}
               scrolled={scrolled}
+              definicoes={
+                view.type === 'settings' && !view.id
+                  ? { valor: procuraDefinicoes, aoMudar: setProcuraDefinicoes }
+                  : undefined
+              }
+              ocultarBusca={view.type === 'settings' && Boolean(view.id)}
             />
             <div className="page">{content}</div>
           </div>

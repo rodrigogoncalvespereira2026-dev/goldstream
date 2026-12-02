@@ -15,6 +15,10 @@ type TopBarProps = {
   onBack: () => void
   onForward: () => void
   scrolled: boolean
+  /** Nas Definições o campo de cima procura dentro das definições. */
+  definicoes?: { valor: string; aoMudar: (valor: string) => void }
+  /** Páginas dentro das Definições não têm campo de procura nenhum. */
+  ocultarBusca?: boolean
 }
 
 export function TopBar({
@@ -26,6 +30,8 @@ export function TopBar({
   onBack,
   onForward,
   scrolled,
+  definicoes,
+  ocultarBusca,
 }: TopBarProps) {
   const [profile] = useProfile()
   const campoBusca = useRef<HTMLInputElement>(null)
@@ -55,41 +61,62 @@ export function TopBar({
         </button>
       </div>
 
-      <label className="search-field">
-        <SearchIcon size={20} />
-        <input
-          ref={campoBusca}
-          type="search"
-          enterKeyHint="search"
-          value={query}
-          placeholder={escuta.aviso || 'O que você quer ouvir?'}
-          aria-label="Buscar músicas, álbuns e artistas"
-          onChange={(event) => onQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') onQuery('')
-            // Ao premir pesquisar/a vançar, os resultados já estão na tela:
-            // tira o foco para o teclado do telemóvel fechar.
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              campoBusca.current?.blur()
-            }
-          }}
-        />
-        {escuta.disponivel && (
-          <button
-            type="button"
-            className={cx('search-mic', escuta.aOuvir && 'is-ouvindo')}
-            onClick={() => escuta.alternar()}
-            // Sem tirar o foco do campo, o teclado não salta ao carregar no microfone.
-            onMouseDown={(event) => event.preventDefault()}
-            aria-label={escuta.aOuvir ? 'Parar de ouvir' : 'Falar o nome da música'}
-            aria-pressed={escuta.aOuvir}
-            title={escuta.aOuvir ? 'A ouvir…' : 'Falar o nome da música'}
-          >
-            <MicIcon size={18} />
-          </button>
-        )}
-      </label>
+      {ocultarBusca ? null : definicoes ? (
+        <label className="search-field">
+          <SearchIcon size={20} />
+          <input
+            type="search"
+            enterKeyHint="search"
+            value={definicoes.valor}
+            placeholder="Procurar nas definições"
+            aria-label="Procurar nas definições"
+            onChange={(event) => definicoes.aoMudar(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') definicoes.aoMudar('')
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              }
+            }}
+          />
+        </label>
+      ) : (
+        <label className="search-field">
+          <SearchIcon size={20} />
+          <input
+            ref={campoBusca}
+            type="search"
+            enterKeyHint="search"
+            value={query}
+            placeholder={escuta.aviso || 'O que você quer ouvir?'}
+            aria-label="Buscar músicas, álbuns e artistas"
+            onChange={(event) => onQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') onQuery('')
+              // Ao premir pesquisar/a vançar, os resultados já estão na tela:
+              // tira o foco para o teclado do telemóvel fechar.
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                campoBusca.current?.blur()
+              }
+            }}
+          />
+          {escuta.disponivel && (
+            <button
+              type="button"
+              className={cx('search-mic', escuta.aOuvir && 'is-ouvindo')}
+              onClick={() => escuta.alternar()}
+              // Sem tirar o foco do campo, o teclado não salta ao carregar no microfone.
+              onMouseDown={(event) => event.preventDefault()}
+              aria-label={escuta.aOuvir ? 'Parar de ouvir' : 'Falar o nome da música'}
+              aria-pressed={escuta.aOuvir}
+              title={escuta.aOuvir ? 'A ouvir…' : 'Falar o nome da música'}
+            >
+              <MicIcon size={18} />
+            </button>
+          )}
+        </label>
+      )}
 
       <button
         type="button"

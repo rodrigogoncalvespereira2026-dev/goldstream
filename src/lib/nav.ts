@@ -2,7 +2,7 @@ export type View =
   | { type: 'home' }
   | { type: 'search'; query?: string }
   | { type: 'library' }
-  | { type: 'settings' }
+  | { type: 'settings'; id?: string }
   | { type: 'admin' }
   | { type: 'profile' }
   | { type: 'backgrounds' }

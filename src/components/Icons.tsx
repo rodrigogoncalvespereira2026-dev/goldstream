@@ -165,6 +165,27 @@ export const ChevronDownIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+export const ChevronRightIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+  </svg>
+)
+
+export const ShieldIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="M12 3.2 5.4 5.8v5.4c0 4.2 2.7 7.6 6.6 9.6 3.9-2 6.6-5.4 6.6-9.6V5.8z" />
+    <path d="m9.2 11.8 2 2 3.6-3.8" />
+  </svg>
+)
+
+export const InfoIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <circle cx="12" cy="12" r="8.6" />
+    <path d="M12 11v5.2" />
+    <circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none" />
+  </svg>
+)
+
 export const VolumeIcon = ({ size = 24, level = 2, ...rest }: IconProps & { level?: 0 | 1 | 2 }) => (
   <svg {...base(size)} {...rest}>
     <path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor" stroke="none" />
