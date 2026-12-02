@@ -1,0 +1,110 @@
+.criar-playlist-trigger {
+  flex: none;
+}
+
+.criar-playlist-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.criar-playlist-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.criar-playlist-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.criar-playlist-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.criar-playlist-field input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 64px 0 14px;
+  color: var(--text);
+  background: #121212;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.criar-playlist-field input::placeholder {
+  color: #8a8a8a;
+  font-weight: 500;
+}
+
+.criar-playlist-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #161616;
+}
+
+.criar-playlist-field.is-invalid input {
+  border-color: #f87171;
+}
+
+.criar-playlist-field.is-invalid input:focus {
+  border-color: #f87171;
+}
+
+.criar-playlist-count {
+  position: absolute;
+  right: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.criar-playlist-erro {
+  min-height: 16px;
+  margin: 0;
+  color: #f87171;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.criar-playlist-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.criar-playlist-acoes .ghost-button,
+.criar-playlist-acoes .connect-button {
+  height: 42px;
+}
+
+.criar-playlist-acoes .ghost-button {
+  padding: 0 18px;
+}
+
+@media (width <= 520px) {
+  .criar-playlist-acoes .ghost-button {
+    flex: 0 0 auto;
+  }
+
+  .criar-playlist-acoes .connect-button {
+    flex: 1;
+  }
+}

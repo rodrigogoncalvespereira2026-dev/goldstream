@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import { addToPlaylist, createPlaylist, toggleInPlaylist, useUserPlaylists } from '../lib/userPlaylists'
 import { CheckIcon, PlusIcon } from './Icons'
 import { cx } from '../lib/format'
 import { fecharTeclado } from '../lib/teclado'
+import { BotaoCriarPlaylist } from './criar-playlist'
 
 type PlaylistSheetProps = {
   trackId: string
@@ -12,7 +12,6 @@ type PlaylistSheetProps = {
 /** Escolhe (ou cria) uma playlist para a música. Usado nas linhas e no player. */
 export function PlaylistSheet({ trackId, onClose }: PlaylistSheetProps) {
   const playlists = useUserPlaylists()
-  const [name, setName] = useState('')
 
   return (
     <div
@@ -30,28 +29,14 @@ export function PlaylistSheet({ trackId, onClose }: PlaylistSheetProps) {
           </button>
         </div>
 
-        <form
-          className="sheet-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!name.trim()) return
+        <BotaoCriarPlaylist
+          existentes={playlists.map((playlist) => playlist.name)}
+          criar={(nome) => {
             fecharTeclado()
-            const created = createPlaylist(name)
+            const created = createPlaylist(nome)
             addToPlaylist(created.id, trackId)
-            setName('')
           }}
-        >
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Nova playlist"
-            aria-label="Nome da nova playlist"
-            maxLength={40}
-          />
-          <button type="submit" className="connect-button">
-            Criar
-          </button>
-        </form>
+        />
 
         {playlists.length > 0 ? (
           <ul className="sheet-list">
