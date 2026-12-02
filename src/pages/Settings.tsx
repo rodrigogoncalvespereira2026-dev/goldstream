@@ -6,7 +6,9 @@ import { Avatar } from '../components/Avatar'
 import {
   ChevronRightIcon,
   DownloadIcon,
+  EyeIcon,
   InfoIcon,
+  PaletteIcon,
   RefreshIcon,
   ShieldIcon,
   SparkleIcon,
@@ -72,6 +74,80 @@ const DESCRICOES: Record<IdSecao, string> = {
   app: 'Atualizações, conteúdo e diagnóstico.',
   admin: 'Números da app, só para a tua conta.',
   sobre: 'Versão e informação da app.',
+}
+
+/** Uma linha das páginas das Definições: título, resumo e, se precisar, explicação. */
+function Opcao({
+  icone,
+  titulo,
+  nota,
+  explicacao,
+  valor,
+  aoClicar,
+  controlo,
+  perigo,
+  avatar,
+  semSeta,
+}: {
+  icone?: ReactNode
+  titulo: string
+  nota?: string
+  explicacao?: string
+  valor?: string
+  aoClicar?: () => void
+  controlo?: ReactNode
+  perigo?: boolean
+  avatar?: boolean
+  /** Ações que acontecem na própria linha não levam seta de navegação. */
+  semSeta?: boolean
+}) {
+  const [aberta, setAberta] = useState(false)
+
+  const texto = (
+    <>
+      {icone && <span className={cx('settings-row-icon', avatar && 'is-avatar')}>{icone}</span>}
+      <span className="settings-row-text">
+        <strong>{titulo}</strong>
+        {nota && <small>{nota}</small>}
+      </span>
+    </>
+  )
+
+  return (
+    <div className="settings-opcao">
+      <div className="settings-opcao-row">
+        {aoClicar ? (
+          <button
+            type="button"
+            className={cx('settings-opcao-main', 'is-botao', perigo && 'is-perigo')}
+            onClick={aoClicar}
+          >
+            {texto}
+          </button>
+        ) : (
+          <div className="settings-opcao-main">
+            {texto}
+            {valor && <span className="settings-opcao-valor">{valor}</span>}
+          </div>
+        )}
+        {explicacao && (
+          <button
+            type="button"
+            className={cx('settings-info', aberta && 'is-aberta')}
+            onClick={() => setAberta((anterior) => !anterior)}
+            aria-expanded={aberta}
+            aria-label={`O que é ${titulo}`}
+            title="Sobre esta opção"
+          >
+            <InfoIcon size={16} />
+          </button>
+        )}
+        {controlo}
+        {aoClicar && !semSeta && <ChevronRightIcon size={18} className="settings-row-chevron" />}
+      </div>
+      {explicacao && aberta && <p className="settings-opcao-explicacao">{explicacao}</p>}
+    </div>
+  )
 }
 
 /** Definições em secções: cada linha abre a sua própria página, como num telemóvel. */
@@ -234,125 +310,106 @@ export function Settings({
     }
   }
 
-  const linha = (item: Linha, aoClicar: () => void, nota?: string, chave?: string) => (
-    <button key={chave ?? item.id + item.titulo} type="button" className="settings-row" onClick={aoClicar}>
+  const terminarSessao = async () => {
+    // Espera pela gravação: sair apaga o token no servidor, e um
+    // envio a seguir já chegaria sem sessão.
+    await signOut()
+    window.location.reload()
+  }
+
+  const linha = (item: Linha, aoClicar: () => void) => (
+    <button key={item.id} type="button" className="settings-row" onClick={aoClicar}>
       <span className={cx('settings-row-icon', item.id === 'conta' && 'is-avatar')}>{item.icone}</span>
       <span className="settings-row-text">
         <strong>{item.titulo}</strong>
-        <small>{nota ?? item.valor}</small>
+        <small>{item.valor}</small>
       </span>
       <ChevronRightIcon size={18} className="settings-row-chevron" />
     </button>
+  )
+
+  const interruptor = (ligado: boolean, aoMudar: (valor: boolean) => void, rotulo: string) => (
+    <label className="switch">
+      <input
+        type="checkbox"
+        checked={ligado}
+        aria-label={rotulo}
+        onChange={(event) => aoMudar(event.target.checked)}
+      />
+      <span className="switch-track" aria-hidden="true">
+        <span className="switch-knob" />
+      </span>
+    </label>
   )
 
   const detalhe = (id: IdSecao): ReactNode => {
     switch (id) {
       case 'conta':
         return (
-          <div className="settings-card">
-            <Section title="Conta" note={account?.email ?? 'Sessão fechada'}>
-              <p className="settings-note">
-                {account
-                  ? `Olá, ${account.name}. Os teus gostos, playlists e preferências ficam na tua conta, guardada na base de dados da goldenstream.`
-                  : 'Sem sessão aberta.'}
-              </p>
-              <div className="settings-actions">
-                <button
-                  type="button"
-                  className="ghost-button settings-action"
-                  onClick={async () => {
-                    // Espera pela gravação: sair apaga o token no servidor, e um
-                    // envio a seguir já chegaria sem sessão.
-                    await signOut()
-                    window.location.reload()
-                  }}
-                >
-                  Terminar sessão
-                </button>
-              </div>
-            </Section>
-          </div>
+          <>
+            <p className="settings-hint">
+              {account
+                ? `Olá, ${account.name}. Os teus gostos, playlists e preferências ficam nesta conta, guardada na base de dados da goldenstream.`
+                : 'Sem sessão aberta.'}
+            </p>
+            <div className="settings-group">
+              <Opcao
+                icone={<Avatar name={profile.name} photo={profile.photo} />}
+                avatar
+                titulo={account?.name ?? 'Conta'}
+                nota={account?.email ?? 'Sessão fechada'}
+              />
+              <Opcao
+                icone={<UserIcon size={19} />}
+                titulo="Terminar sessão"
+                nota="Sai desta conta neste aparelho"
+                perigo
+                semSeta
+                explicacao="Termina a sessão neste aparelho. Os gostos, playlists e preferências ficam guardados na conta e voltam quando entrares outra vez."
+                aoClicar={terminarSessao}
+              />
+            </div>
+          </>
         )
 
       case 'aparencia':
         return (
-          <div className="settings-card">
-            <Section title="Fundo e cores" note={currentBackground ? currentBackground.name : 'Predefinido'}>
-              <p className="settings-note">Escolhe um cenário e ajusta as cores da goldenstream.</p>
-              <div className="settings-actions">
-                <button
-                  type="button"
-                  className="connect-button settings-action"
-                  onClick={() => navigate({ type: 'backgrounds' })}
-                >
-                  <SparkleIcon size={18} />
-                  Fundos da tela
-                </button>
-                <button
-                  type="button"
-                  className="ghost-button settings-action"
-                  onClick={() => navigate({ type: 'colors' })}
-                >
-                  Cores do tema
-                </button>
-              </div>
-              <div className="privacy-settings-options">
-                <div className="settings-toggle-row">
-                  <span className="settings-toggle-text">
-                    <strong>Fundo transparente no player</strong>
-                    <small>
-                      O ecrã "Agora tocando" deixa ver o fundo da tela em vez de ficar escuro.
-                    </small>
-                  </span>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={fundoTransparente}
-                      aria-label="Fundo transparente no player"
-                      onChange={(event) => setFundoTransparente(event.target.checked)}
-                    />
-                    <span className="switch-track" aria-hidden="true">
-                      <span className="switch-knob" />
-                    </span>
-                  </label>
-                </div>
-              </div>
-              {currentBackground && (
-                <p className="settings-current-value">Fundo atual: {currentBackground.name}</p>
-              )}
-            </Section>
+          <div className="settings-group">
+            <Opcao
+              icone={<SparkleIcon size={19} />}
+              titulo="Fundos da tela"
+              nota={currentBackground ? `Fundo atual: ${currentBackground.name}` : 'Escolhe um cenário'}
+              explicacao="Cenários animados que ficam atrás das listas e, se quiseres, também no ecrã A tocar."
+              aoClicar={() => navigate({ type: 'backgrounds' })}
+            />
+            <Opcao
+              icone={<PaletteIcon size={19} />}
+              titulo="Cores do tema"
+              nota="Cor de destaque da app"
+              explicacao="Muda a cor dos botões, dos títulos e dos destaques em toda a app."
+              aoClicar={() => navigate({ type: 'colors' })}
+            />
+            <Opcao
+              icone={<EyeIcon size={19} />}
+              titulo="Fundo transparente no player"
+              nota="O ecrã A tocar deixa ver o fundo da tela"
+              explicacao="Com isto desligado, o ecrã A tocar fica com um fundo escuro liso por cima do cenário. Ligado, vê-se o cenário que escolheste."
+              controlo={interruptor(fundoTransparente, setFundoTransparente, 'Fundo transparente no player')}
+            />
           </div>
         )
 
       case 'reproducao':
         return (
           <>
-            <div className="settings-card">
-              <Section title="Vídeo" note={videoAtivo ? 'Ligado' : 'Desligado'}>
-                <p className="settings-note">
-                  Ligado, aparece o botão "Ver vídeo" nas músicas do YouTube. Desligado, a app
-                  esconde esses botões e fica só com o áudio.
-                </p>
-                <div className="privacy-settings-options">
-                  <div className="settings-toggle-row">
-                    <span className="settings-toggle-text">
-                      <strong>Mostrar a opção de ver vídeo</strong>
-                      <small>Mostra o botão "Ver vídeo" no player e nas listas de músicas.</small>
-                    </span>
-                    <label className="switch">
-                      <input
-                        type="checkbox"
-                        checked={videoAtivo}
-                        onChange={(event) => setVideoAtivo(event.target.checked)}
-                        aria-label="Mostrar a opção de ver vídeo"
-                      />
-                      <span className="switch-track" aria-hidden="true">
-                        <span className="switch-knob" />
-                      </span>
-                    </label>
-                  </div>
-                </div>
-              </Section>
+            <div className="settings-group">
+              <Opcao
+                icone={<VideoIcon size={19} />}
+                titulo="Mostrar a opção de ver vídeo"
+                nota={videoAtivo ? 'Ligado' : 'Desligado'}
+                explicacao="Ligado, aparece o botão “Ver vídeo” nas músicas do YouTube. Desligado, a app esconde esses botões e fica só com o áudio."
+                controlo={interruptor(videoAtivo, setVideoAtivo, 'Mostrar a opção de ver vídeo')}
+              />
             </div>
             <div className="settings-card">
               <Section title="Tocar por link" note="Experimental">
@@ -365,90 +422,71 @@ export function Settings({
 
       case 'privacidade':
         return (
-          <div className="settings-card">
-            <Section title="Privacidade e dados" note={consentLabel}>
-              <p className="settings-note">
-                Estas opções são opcionais e ficam guardadas neste dispositivo. Analytics partilha
-                apenas eventos gerais; retargeting disponibiliza IDs de pixels quando configurados.
-                A app não envia pesquisas, nomes de músicas, dados da conta ou localização e ainda
-                não tem GTM nem pixels configurados.
-              </p>
-              <div className="privacy-settings-options">
-                <div className="settings-toggle-row">
-                  <span className="settings-toggle-text">
-                    <strong>Analytics de utilização</strong>
-                    <small>Tipo de página e pedidos de reprodução, sem identificar faixas.</small>
-                  </span>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={consent?.analytics ?? false}
-                      aria-label="Analytics de utilização"
-                      onChange={(event) =>
-                        setConsentPreferences({
-                          analytics: event.target.checked,
-                          retargeting: consent?.retargeting ?? false,
-                        })
-                      }
-                    />
-                    <span className="switch-track" aria-hidden="true">
-                      <span className="switch-knob" />
-                    </span>
-                  </label>
-                </div>
-                <div className="settings-toggle-row">
-                  <span className="settings-toggle-text">
-                    <strong>Retargeting e pixels</strong>
-                    <small>Permite usar IDs de publicidade configurados para a app.</small>
-                  </span>
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={consent?.retargeting ?? false}
-                      aria-label="Retargeting e pixels"
-                      onChange={(event) =>
-                        setConsentPreferences({
-                          analytics: consent?.analytics ?? false,
-                          retargeting: event.target.checked,
-                        })
-                      }
-                    />
-                    <span className="switch-track" aria-hidden="true">
-                      <span className="switch-knob" />
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </Section>
-          </div>
+          <>
+            <p className="settings-hint">
+              Estas opções são opcionais e ficam guardadas neste dispositivo. A app não envia
+              pesquisas, nomes de músicas, dados da conta ou localização, e ainda não tem GTM nem
+              pixels configurados.
+            </p>
+            <div className="settings-group">
+              <Opcao
+                icone={<ShieldIcon size={19} />}
+                titulo="Analytics de utilização"
+                nota={consent?.analytics ? 'Permitido' : 'Recusado'}
+                explicacao="Partilha apenas eventos gerais: que tipo de página abriste e que pediste para tocar. Não envia nomes de músicas nem pesquisas."
+                controlo={interruptor(
+                  consent?.analytics ?? false,
+                  (valor) =>
+                    setConsentPreferences({ analytics: valor, retargeting: consent?.retargeting ?? false }),
+                  'Analytics de utilização',
+                )}
+              />
+              <Opcao
+                icone={<ShieldIcon size={19} />}
+                titulo="Retargeting e pixels"
+                nota={consent?.retargeting ? 'Permitido' : 'Recusado'}
+                explicacao="Permite usar os IDs de publicidade configurados para a app. Hoje não está configurado nenhum pixel, por isso não é enviado nada."
+                controlo={interruptor(
+                  consent?.retargeting ?? false,
+                  (valor) =>
+                    setConsentPreferences({ analytics: consent?.analytics ?? false, retargeting: valor }),
+                  'Retargeting e pixels',
+                )}
+              />
+            </div>
+          </>
         )
 
       case 'app':
         return (
           <>
-            <div className="settings-card">
-              <Section title="Atualizar app" note={`Versão ${versaoInstalada().nome}`}>
-                <p className="settings-note">
-                  Atualiza a instalação ou recarrega o catálogo. Os teus dados locais são
-                  preservados.
-                </p>
-                <div className="settings-actions">
-                  <button type="button" className="connect-button settings-action" onClick={atualizarApp}>
-                    <DownloadIcon size={18} />
-                    Verificar atualização
-                  </button>
-                  <button type="button" className="ghost-button settings-action" onClick={guardarApk}>
-                    <DownloadIcon size={18} />
-                    Baixar o APK
-                  </button>
-                  <button type="button" className="ghost-button settings-action" onClick={reloadApp}>
-                    <RefreshIcon size={18} />
-                    Recarregar conteúdo
-                  </button>
-                </div>
-                {updateNote && <p className="settings-note-update">{updateNote}</p>}
-              </Section>
+            <div className="settings-group">
+              <Opcao
+                icone={<DownloadIcon size={19} />}
+                titulo="Verificar atualização"
+                nota="Procura uma versão nova da app"
+                semSeta
+                explicacao="Pergunta ao servidor qual é a versão mais recente e, se houver uma nova, abre o instalador do Android."
+                aoClicar={atualizarApp}
+              />
+              <Opcao
+                icone={<DownloadIcon size={19} />}
+                titulo="Baixar o APK"
+                nota="Instalar manualmente"
+                semSeta
+                explicacao="Abre o download do ficheiro da app. Útil quando a atualização automática não está disponível neste aparelho."
+                aoClicar={guardarApk}
+              />
+              <Opcao
+                icone={<RefreshIcon size={19} />}
+                titulo="Recarregar conteúdo"
+                nota="Volta a carregar o catálogo"
+                semSeta
+                explicacao="Recarrega a app com o catálogo mais recente. Os teus dados locais são preservados."
+                aoClicar={reloadApp}
+              />
             </div>
+            {updateNote && <p className="settings-hint">{updateNote}</p>}
             {Capacitor.isNativePlatform() && (
               <div className="settings-card">
                 <Section title="Registo do player" note="Diagnóstico no telemóvel">
@@ -465,56 +503,43 @@ export function Settings({
 
       case 'admin':
         return (
-          <div className="settings-card">
-            <Section title="Administração" note="Acesso restrito">
-              <p className="settings-note">Números da app, só para a conta {ADMIN_EMAIL}.</p>
-              <div className="settings-actions">
-                <button
-                  type="button"
-                  className="connect-button settings-action"
-                  onClick={() => navigate({ type: 'admin' })}
-                >
-                  <UserIcon size={18} />
-                  Abrir painel admin
-                </button>
-              </div>
-            </Section>
+          <div className="settings-group">
+            <Opcao
+              icone={<UserIcon size={19} />}
+              titulo="Abrir painel admin"
+              nota={`Números da app, só para ${ADMIN_EMAIL}`}
+              explicacao="Mostra contas, músicas mais ouvidas e utilização da app. Só esta conta tem acesso."
+              aoClicar={() => navigate({ type: 'admin' })}
+            />
           </div>
         )
 
       case 'sobre':
         return (
-          <div className="settings-card">
-            <Section title="Sobre" note={versaoInstalada().nome}>
-              <p className="settings-note">
-                A goldenstream é uma demonstração de player. O catálogo usa faixas livres do
-                SoundHelix; as pesquisas consultam Audius e YouTube.
-              </p>
-              <div className="settings-tech-list">
-                <span>
-                  Versão <strong>{versaoInstalada().nome}</strong>
-                </span>
-                <span>
-                  Áudio{' '}
-                  <strong>
-                    {Capacitor.isPluginAvailable('NativeAudio') ? 'Nativo' : 'Navegador'}
-                  </strong>
-                </span>
-                <span>
-                  YouTube{' '}
-                  <strong>
-                    {Capacitor.isPluginAvailable('YouTubeAudio') ? 'Nativo' : 'Indisponível'}
-                  </strong>
-                </span>
-                <span>
-                  Atualização{' '}
-                  <strong>
-                    {Capacitor.isPluginAvailable('AppUpdate') ? 'Nativa' : 'Indisponível'}
-                  </strong>
-                </span>
-              </div>
-            </Section>
-          </div>
+          <>
+            <p className="settings-hint">
+              A goldenstream é uma demonstração de player. O catálogo usa faixas livres do
+              SoundHelix; as pesquisas consultam Audius e YouTube.
+            </p>
+            <div className="settings-group">
+              <Opcao titulo="Versão" valor={versaoInstalada().nome} />
+              <Opcao
+                titulo="Áudio"
+                valor={Capacitor.isPluginAvailable('NativeAudio') ? 'Nativo' : 'Navegador'}
+                explicacao="Nativo usa o motor de áudio do telemóvel, que continua a tocar com a app em segundo plano. Navegador toca dentro da própria app."
+              />
+              <Opcao
+                titulo="YouTube"
+                valor={Capacitor.isPluginAvailable('YouTubeAudio') ? 'Nativo' : 'Indisponível'}
+                explicacao="Indica se este aparelho consegue tocar o áudio das músicas do YouTube dentro da app."
+              />
+              <Opcao
+                titulo="Atualização"
+                valor={Capacitor.isPluginAvailable('AppUpdate') ? 'Nativa' : 'Indisponível'}
+                explicacao="Nativa permite instalar versões novas sem sair da app. Indisponível obriga a usar “Baixar o APK”."
+              />
+            </div>
+          </>
         )
     }
   }

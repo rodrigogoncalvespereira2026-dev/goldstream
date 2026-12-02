@@ -178,6 +178,22 @@ export const ShieldIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+export const EyeIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="M2.8 12S6.4 6.2 12 6.2 21.2 12 21.2 12 17.6 17.8 12 17.8 2.8 12 2.8 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+)
+
+export const PaletteIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="M12 3.4a8.6 8.6 0 1 0 0 17.2c1.5 0 2.2-.9 2.2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.9-1.7h1.6a3.9 3.9 0 0 0 3.9-3.9c0-3.7-3.9-6.8-8.6-6.8z" />
+    <circle cx="8.2" cy="9.4" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="12.2" cy="7.2" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="7.4" cy="13.8" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+)
+
 export const InfoIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
     <circle cx="12" cy="12" r="8.6" />
