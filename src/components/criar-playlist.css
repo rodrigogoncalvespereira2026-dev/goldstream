@@ -7,6 +7,32 @@
   align-self: center;
 }
 
+/* Na biblioteca o botão é uma ação secundária: discreto para o título mandar. */
+.library-playlists-head {
+  align-items: center;
+}
+
+.library-playlists-head .criar-playlist-trigger {
+  height: 34px;
+  padding: 0 14px;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.library-playlists-head .criar-playlist-trigger svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (width <= 760px) {
+  .library-playlists-head .criar-playlist-trigger {
+    height: 32px;
+    padding: 0 12px;
+  }
+}
+
 .criar-playlist-sub {
   margin: 4px 0 0;
   color: var(--muted);

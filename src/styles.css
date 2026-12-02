@@ -1680,7 +1680,7 @@ img {
 }
 
 .library-hidden-note {
-  margin: 10px 0 0;
+  margin: 10px 0 16px;
   font-size: 13px;
   color: var(--muted);
 }

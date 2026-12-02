@@ -60,7 +60,7 @@ export function Library({ navigate }: { navigate: Navigate }) {
 
       {showPlaylists && (
         <section className="section">
-          <div className="section-head">
+          <div className="section-head library-playlists-head">
             <h2>Playlists</h2>
             <BotaoCriarPlaylist
               existentes={mine.map((playlist) => playlist.name)}
@@ -228,7 +228,7 @@ export function Library({ navigate }: { navigate: Navigate }) {
         </section>
       )}
 
-      {showAlbums && (
+      {showAlbums && (catalogAlbums.length > 0 || filter === 'albums') && (
         <section className="section">
           <div className="section-head">
             <h2>Álbuns</h2>
