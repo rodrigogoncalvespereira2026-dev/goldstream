@@ -5648,19 +5648,6 @@ img {
 
 
 
-.np-queue-more {
-  align-self: flex-start;
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  text-decoration: underline;
-}
-
-.np-queue-more:hover {
-  color: var(--text);
-}
-
 /* ---------- folha da fila ---------- */
 
 .queue-sheet {

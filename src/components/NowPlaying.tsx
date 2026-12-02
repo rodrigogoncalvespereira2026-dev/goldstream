@@ -525,11 +525,6 @@ export function NowPlaying({ open, onClose }: NowPlayingProps) {
                     )
                   })}
                 </ul>
-                {queue.length > queueIndex + 4 && (
-                  <button type="button" className="np-queue-more" onClick={() => setQueueOpen(true)}>
-                    Ver fila completa
-                  </button>
-                )}
               </section>
             )}
 
