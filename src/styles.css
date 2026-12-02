@@ -427,6 +427,19 @@ img {
   background: #2a2a2a;
 }
 
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 4px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* O perfil fica sempre no canto direito, mesmo nas páginas sem campo de procura. */
 .topbar .user-chip {
   margin-left: auto;

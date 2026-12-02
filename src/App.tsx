@@ -8,7 +8,7 @@ import { WatchVideo } from './components/WatchVideo'
 import { Home } from './pages/Home'
 import { Search } from './pages/Search'
 import { Library } from './pages/Library'
-import { Settings } from './pages/Settings'
+import { Settings, tituloDaSecao } from './pages/Settings'
 import { Profile } from './pages/Profile'
 import { Backgrounds } from './pages/Backgrounds'
 import { Colors } from './pages/Colors'
@@ -214,6 +214,7 @@ function Shell() {
                   : undefined
               }
               ocultarBusca={view.type === 'settings' && Boolean(view.id)}
+              titulo={view.type === 'settings' ? tituloDaSecao(view.id) : undefined}
             />
             <div className="page">{content}</div>
           </div>

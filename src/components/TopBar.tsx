@@ -19,6 +19,8 @@ type TopBarProps = {
   definicoes?: { valor: string; aoMudar: (valor: string) => void }
   /** Páginas dentro das Definições não têm campo de procura nenhum. */
   ocultarBusca?: boolean
+  /** Título da página, mostrado na barra quando não há procura. */
+  titulo?: string
 }
 
 export function TopBar({
@@ -32,6 +34,7 @@ export function TopBar({
   scrolled,
   definicoes,
   ocultarBusca,
+  titulo,
 }: TopBarProps) {
   const [profile] = useProfile()
   const campoBusca = useRef<HTMLInputElement>(null)
@@ -61,7 +64,9 @@ export function TopBar({
         </button>
       </div>
 
-      {ocultarBusca ? null : definicoes ? (
+      {ocultarBusca ? (
+        titulo ? <h1 className="topbar-title">{titulo}</h1> : null
+      ) : definicoes ? (
         <label className="search-field">
           <SearchIcon size={20} />
           <input

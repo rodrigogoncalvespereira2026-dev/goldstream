@@ -150,6 +150,11 @@ function Opcao({
   )
 }
 
+/** Título de uma página das Definições, para a barra de cima. */
+export function tituloDaSecao(id?: string): string | undefined {
+  return id && id in TITULOS ? TITULOS[id as IdSecao] : undefined
+}
+
 /** Definições em secções: cada linha abre a sua própria página, como num telemóvel. */
 export function Settings({
   navigate,
@@ -549,11 +554,7 @@ export function Settings({
   if (secaoAtual) {
     return (
       <div className="settings-page">
-        <header className="settings-intro">
-          <span className="settings-eyebrow">DEFINIÇÕES</span>
-          <h1 className="page-title">{TITULOS[secaoAtual]}</h1>
-          <p>{DESCRICOES[secaoAtual]}</p>
-        </header>
+        <p className="settings-hint">{DESCRICOES[secaoAtual]}</p>
 
         <div className="settings-detail">{detalhe(secaoAtual)}</div>
 
