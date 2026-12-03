@@ -31,6 +31,7 @@ import {
 import { signOut, useAccount } from '../lib/account'
 import { ADMIN_EMAIL, isAdmin } from '../lib/admin'
 import { setConsentPreferences, useConsentPreferences } from '../lib/analytics'
+import { accentById, useAccent } from '../lib/theme'
 import { useVideoAtivo } from '../lib/videoOpcao'
 import { useNpTransparente } from '../lib/npTransparente'
 import { useProfile } from '../lib/profile'
@@ -170,6 +171,7 @@ export function Settings({
   const [updateNote, setUpdateNote] = useState('')
   const [background] = useBackground()
   const currentBackground = BACKGROUNDS.find((item) => item.id === background)
+  const [accent] = useAccent()
   const account = useAccount()
   const [profile] = useProfile()
   const consent = useConsentPreferences()
@@ -390,7 +392,7 @@ export function Settings({
             <Opcao
               icone={<PaletteIcon size={19} />}
               titulo="Cores do tema"
-              nota="Cor de destaque da app"
+              nota={`Cor atual: ${accentById(accent).name}`}
               explicacao="Muda a cor dos botões, dos títulos e dos destaques em toda a app."
               aoClicar={() => navigate({ type: 'colors' })}
             />
