@@ -91,6 +91,37 @@ type PlayerTimeValue = {
 const PlayerContext = createContext<PlayerValue | null>(null)
 const PlayerTimeContext = createContext<PlayerTimeValue | null>(null)
 
+/**
+ * Relógio paralelo para quem não pode re-renderizar a cada tique: guarda o tempo
+ * e só avisa os interessados quando a música salta (arrastar a barra).
+ */
+type Relogio = { tempo: number; saltos: number }
+
+let relogio: Relogio = { tempo: 0, saltos: 0 }
+let saltoPendente = false
+const ouvintesRelogio = new Set<() => void>()
+
+/** O próximo tempo publicado é um salto, não um tique normal. */
+export const marcarSalto = (): void => {
+  saltoPendente = true
+}
+
+const publicarRelogio = (tempo: number): void => {
+  if (!saltoPendente && tempo === relogio.tempo) return
+  relogio = { tempo, saltos: saltoPendente ? relogio.saltos + 1 : relogio.saltos }
+  saltoPendente = false
+  for (const ouvinte of ouvintesRelogio) ouvinte()
+}
+
+export const lerRelogio = (): Relogio => relogio
+
+export const observarRelogio = (ouvinte: () => void): (() => void) => {
+  ouvintesRelogio.add(ouvinte)
+  return () => {
+    ouvintesRelogio.delete(ouvinte)
+  }
+}
+
 const KEYS = {
   liked: 'sonora:liked',
   volume: 'sonora:volume',
@@ -1370,6 +1401,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   )
 
   const seek = useCallback((seconds: number) => {
+    // Um arrasto é um salto: o fundo Batida volta a entrar em fase com o novo tempo.
+    marcarSalto()
     if (!usesIframeRef.current && Capacitor.isNativePlatform()) {
       // Nunca deixar o arrasto chegar ao fim da faixa: era isso que fazia o
       // ExoPlayer concluir e saltar para a seguinte sem o utilizador pedir.
@@ -1753,6 +1786,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     window.addEventListener('goldstream-native-control', onControl)
     return () => window.removeEventListener('goldstream-native-control', onControl)
   }, [nativePlatform])
+
+  // Alimenta o relógio paralelo: quem só reage a saltos não é acordado a cada tique.
+  useEffect(() => {
+    publicarRelogio(currentTime)
+  }, [currentTime])
 
   const timeValue = useMemo<PlayerTimeValue>(
     () => ({ currentTime, duration: effectiveDuration, seek }),
