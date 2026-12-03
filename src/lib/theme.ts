@@ -9,6 +9,14 @@ export type AccentId =
   | 'laranja'
   | 'vermelho'
   | 'amarelo'
+  | 'lima'
+  | 'menta'
+  | 'indigo'
+  | 'fucsia'
+  | 'coral'
+  | 'lavanda'
+  | 'prata'
+  | 'areia'
 
 export type Accent = { id: AccentId; name: string; color: string; hover: string; ink: string }
 
@@ -21,6 +29,14 @@ export const ACCENTS: Accent[] = [
   { id: 'laranja', name: 'Laranja', color: '#f97316', hover: '#fa8230', ink: '#1f0a02' },
   { id: 'vermelho', name: 'Vermelho', color: '#ef4444', hover: '#f25a5a', ink: '#1f0404' },
   { id: 'amarelo', name: 'Amarelo', color: '#eab308', hover: '#f2c227', ink: '#1a1502' },
+  { id: 'lima', name: 'Lima', color: '#a3e635', hover: '#b2ec52', ink: '#141c02' },
+  { id: 'menta', name: 'Menta', color: '#2dd4bf', hover: '#46dfcc', ink: '#03150f' },
+  { id: 'indigo', name: 'Índigo', color: '#6366f1', hover: '#7b7ef4', ink: '#060818' },
+  { id: 'fucsia', name: 'Fúcsia', color: '#d946ef', hover: '#e15ff3', ink: '#1b0320' },
+  { id: 'coral', name: 'Coral', color: '#fb7185', hover: '#fc8a9b', ink: '#1f0409' },
+  { id: 'lavanda', name: 'Lavanda', color: '#c4b5fd', hover: '#d3c8fe', ink: '#120a24' },
+  { id: 'prata', name: 'Prata', color: '#e2e8f0', hover: '#eef2f8', ink: '#111318' },
+  { id: 'areia', name: 'Areia', color: '#d8c9a3', hover: '#e3d6b6', ink: '#16130a' },
 ]
 
 const KEY = 'sonora:accent'
