@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Capacitor } from '@capacitor/core'
 import { Section } from '../components/Cards'
 import { Avatar } from '../components/Avatar'
 import {
-  ChevronRightIcon,
   DownloadIcon,
   EyeIcon,
   InfoIcon,
@@ -88,7 +88,6 @@ function Opcao({
   controlo,
   perigo,
   avatar,
-  semSeta,
 }: {
   icone?: ReactNode
   titulo: string
@@ -99,10 +98,47 @@ function Opcao({
   controlo?: ReactNode
   perigo?: boolean
   avatar?: boolean
-  /** Ações que acontecem na própria linha não levam seta de navegação. */
-  semSeta?: boolean
 }) {
-  const [aberta, setAberta] = useState(false)
+  const [caixa, setCaixa] = useState<{ top: number; left: number; width: number } | null>(null)
+  const infoRef = useRef<HTMLButtonElement>(null)
+
+  // A caixa sai num portal: a lista recorta o que passa dos cartões.
+  useEffect(() => {
+    if (!caixa) return
+    const fechar = (evento: Event) => {
+      const alvo = evento.target
+      if (alvo instanceof Node && infoRef.current?.contains(alvo)) return
+      setCaixa(null)
+    }
+    const tecla = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') setCaixa(null)
+    }
+    document.addEventListener('pointerdown', fechar)
+    document.addEventListener('keydown', tecla)
+    window.addEventListener('scroll', fechar, true)
+    window.addEventListener('resize', fechar)
+    return () => {
+      document.removeEventListener('pointerdown', fechar)
+      document.removeEventListener('keydown', tecla)
+      window.removeEventListener('scroll', fechar, true)
+      window.removeEventListener('resize', fechar)
+    }
+  }, [caixa])
+
+  const alternarCaixa = () => {
+    if (caixa) {
+      setCaixa(null)
+      return
+    }
+    const rect = infoRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const largura = Math.min(272, window.innerWidth - 24)
+    setCaixa({
+      top: Math.min(rect.bottom + 8, window.innerHeight - 136),
+      left: Math.max(12, Math.min(rect.right - largura, window.innerWidth - largura - 12)),
+      width: largura,
+    })
+  }
 
   const texto = (
     <>
@@ -133,10 +169,11 @@ function Opcao({
         )}
         {explicacao && (
           <button
+            ref={infoRef}
             type="button"
-            className={cx('settings-info', aberta && 'is-aberta')}
-            onClick={() => setAberta((anterior) => !anterior)}
-            aria-expanded={aberta}
+            className={cx('settings-info', caixa && 'is-aberta')}
+            onClick={alternarCaixa}
+            aria-expanded={Boolean(caixa)}
             aria-label={`O que é ${titulo}`}
             title="Sobre esta opção"
           >
@@ -144,9 +181,19 @@ function Opcao({
           </button>
         )}
         {controlo}
-        {aoClicar && !semSeta && <ChevronRightIcon size={18} className="settings-row-chevron" />}
       </div>
-      {explicacao && aberta && <p className="settings-opcao-explicacao">{explicacao}</p>}
+      {caixa && explicacao
+        ? createPortal(
+            <div
+              className="settings-info-box"
+              role="tooltip"
+              style={{ top: caixa.top, left: caixa.left, width: caixa.width }}
+            >
+              {explicacao}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 }
@@ -331,7 +378,6 @@ export function Settings({
         <strong>{item.titulo}</strong>
         <small>{item.valor}</small>
       </span>
-      <ChevronRightIcon size={18} className="settings-row-chevron" />
     </button>
   )
 
@@ -371,7 +417,6 @@ export function Settings({
                 titulo="Terminar sessão"
                 nota="Sai desta conta neste aparelho"
                 perigo
-                semSeta
                 explicacao="Termina a sessão neste aparelho. Os gostos, playlists e preferências ficam guardados na conta e voltam quando entrares outra vez."
                 aoClicar={terminarSessao}
               />
@@ -472,7 +517,6 @@ export function Settings({
                 icone={<DownloadIcon size={19} />}
                 titulo="Verificar atualização"
                 nota="Procura uma versão nova da app"
-                semSeta
                 explicacao="Pergunta ao servidor qual é a versão mais recente e, se houver uma nova, abre o instalador do Android."
                 aoClicar={atualizarApp}
               />
@@ -480,7 +524,6 @@ export function Settings({
                 icone={<DownloadIcon size={19} />}
                 titulo="Baixar o APK"
                 nota="Instalar manualmente"
-                semSeta
                 explicacao="Abre o download do ficheiro da app. Útil quando a atualização automática não está disponível neste aparelho."
                 aoClicar={guardarApk}
               />
@@ -488,7 +531,6 @@ export function Settings({
                 icone={<RefreshIcon size={19} />}
                 titulo="Recarregar conteúdo"
                 nota="Volta a carregar o catálogo"
-                semSeta
                 explicacao="Recarrega a app com o catálogo mais recente. Os teus dados locais são preservados."
                 aoClicar={reloadApp}
               />
@@ -592,7 +634,6 @@ export function Settings({
                       <strong>{atalho.rotulo}</strong>
                       <small>{TITULOS[atalho.secao]}</small>
                     </span>
-                    <ChevronRightIcon size={18} className="settings-row-chevron" />
                   </button>
                 )
               })}

@@ -656,9 +656,18 @@ img {
   white-space: nowrap;
 }
 
-.settings-row-chevron {
-  flex: none;
-  color: rgba(255, 255, 255, 0.3);
+/* Caixa de informação das opções: quadrada, por cima de tudo (vai num portal). */
+.settings-info-box {
+  position: fixed;
+  z-index: 300;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  background: #1c1c1c;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
 .settings-detail {
@@ -741,19 +750,7 @@ img {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.settings-opcao-explicacao {
-  margin: 0;
-  padding: 0 16px 14px 62px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-}
 
-@media (max-width: 760px) {
-  .settings-opcao-explicacao {
-    padding-left: 16px;
-  }
-}
 
 .settings-grid {
   display: grid;
