@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Capacitor } from '@capacitor/core'
@@ -104,6 +104,7 @@ function Opcao({
   const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null)
   const infoRef = useRef<HTMLButtonElement>(null)
   const caixaRef = useRef<HTMLDivElement>(null)
+  const idCaixa = useId()
   const caixa = ancora
   const fecharCaixa = () => setAncora(null)
 
@@ -194,6 +195,7 @@ function Opcao({
             className={cx('settings-info', caixa && 'is-aberta')}
             onClick={alternarCaixa}
             aria-expanded={Boolean(caixa)}
+            aria-describedby={caixa ? idCaixa : undefined}
             aria-label={`O que é ${titulo}`}
             title="Sobre esta opção"
           >
@@ -205,6 +207,7 @@ function Opcao({
         ? createPortal(
             <div
               ref={caixaRef}
+              id={idCaixa}
               className="settings-info-box"
               role="tooltip"
               style={
