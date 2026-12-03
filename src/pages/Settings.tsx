@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Capacitor } from '@capacitor/core'
@@ -99,8 +99,32 @@ function Opcao({
   perigo?: boolean
   avatar?: boolean
 }) {
-  const [caixa, setCaixa] = useState<{ top: number; left: number; width: number } | null>(null)
+  /** Onde está o botão quando a caixa abre; a posição final é medida depois. */
+  const [ancora, setAncora] = useState<{ top: number; bottom: number; right: number } | null>(null)
+  const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null)
   const infoRef = useRef<HTMLButtonElement>(null)
+  const caixaRef = useRef<HTMLDivElement>(null)
+  const caixa = ancora
+  const fecharCaixa = () => setAncora(null)
+
+  // Mede a caixa já desenhada: se não couber em baixo, passa para cima do botão.
+  useLayoutEffect(() => {
+    if (!ancora) {
+      setPosicao(null)
+      return
+    }
+    const altura = caixaRef.current?.offsetHeight ?? 0
+    const largura = Math.min(272, window.innerWidth - 24)
+    const folga = 10
+    const abaixo = ancora.bottom + 8
+    const acima = ancora.top - altura - 8
+    const top = abaixo + altura > window.innerHeight - folga ? acima : abaixo
+    setPosicao({
+      top: Math.max(folga, Math.min(top, window.innerHeight - altura - folga)),
+      left: Math.max(folga, Math.min(ancora.right - largura, window.innerWidth - largura - folga)),
+      width: largura,
+    })
+  }, [ancora])
 
   // A caixa sai num portal: a lista recorta o que passa dos cartões.
   useEffect(() => {
@@ -108,10 +132,10 @@ function Opcao({
     const fechar = (evento: Event) => {
       const alvo = evento.target
       if (alvo instanceof Node && infoRef.current?.contains(alvo)) return
-      setCaixa(null)
+      setAncora(null)
     }
     const tecla = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setCaixa(null)
+      if (evento.key === 'Escape') setAncora(null)
     }
     document.addEventListener('pointerdown', fechar)
     document.addEventListener('keydown', tecla)
@@ -127,17 +151,12 @@ function Opcao({
 
   const alternarCaixa = () => {
     if (caixa) {
-      setCaixa(null)
+      fecharCaixa()
       return
     }
     const rect = infoRef.current?.getBoundingClientRect()
     if (!rect) return
-    const largura = Math.min(272, window.innerWidth - 24)
-    setCaixa({
-      top: Math.min(rect.bottom + 8, window.innerHeight - 136),
-      left: Math.max(12, Math.min(rect.right - largura, window.innerWidth - largura - 12)),
-      width: largura,
-    })
+    setAncora({ top: rect.top, bottom: rect.bottom, right: rect.right })
   }
 
   const texto = (
@@ -185,9 +204,14 @@ function Opcao({
       {caixa && explicacao
         ? createPortal(
             <div
+              ref={caixaRef}
               className="settings-info-box"
               role="tooltip"
-              style={{ top: caixa.top, left: caixa.left, width: caixa.width }}
+              style={
+                posicao
+                  ? { top: posicao.top, left: posicao.left, width: posicao.width }
+                  : { top: 0, left: 0, width: Math.min(272, window.innerWidth - 24), visibility: 'hidden' }
+              }
             >
               {explicacao}
             </div>,
