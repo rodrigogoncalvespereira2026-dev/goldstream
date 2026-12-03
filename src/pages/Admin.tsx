@@ -13,6 +13,7 @@ import {
   type ResumoServidor,
 } from '../lib/admin'
 import { plural } from '../lib/format'
+import { useBarraPagina } from '../lib/barra'
 import { formatListening } from '../lib/stats'
 import type { Navigate } from '../lib/nav'
 
@@ -61,14 +62,12 @@ export function Admin({ navigate }: { navigate: Navigate }) {
     }
   }, [permitido])
 
+  useBarraPagina('Administração')
+
   if (!permitido) {
     return (
       <div className="settings-page">
-        <header className="settings-intro">
-          <span className="settings-eyebrow">RESTRITO</span>
-          <h1 className="page-title">Administração</h1>
-          <p>Este painel está reservado à conta {ADMIN_EMAIL}.</p>
-        </header>
+        <p className="page-sub">Este painel está reservado à conta {ADMIN_EMAIL}.</p>
         <div className="settings-grid">
           <div className="settings-card">
             <Section title="Sem acesso" note="Conta sem permissão">
@@ -96,13 +95,9 @@ export function Admin({ navigate }: { navigate: Navigate }) {
 
   return (
     <div className="settings-page">
-      <header className="settings-intro">
-        <span className="settings-eyebrow">ADMIN</span>
-        <h1 className="page-title">Administração</h1>
-        <p>
-          Números da goldenstream em todos os telemóveis. Só a conta {ADMIN_EMAIL} vê este painel.
-        </p>
-      </header>
+      <p className="page-sub">
+        Números da goldenstream em todos os telemóveis. Só a conta {ADMIN_EMAIL} vê este painel.
+      </p>
 
       {aCarregar && <p className="admin-notice">A ler a base de dados…</p>}
 

@@ -3906,6 +3906,11 @@ img {
 
 /* ---------------- Fundos animados ---------------- */
 
+/* Sem o título grande por cima (que passou para a barra), a descrição não cola ao topo. */
+.page-sub:first-child {
+  margin-top: 6px;
+}
+
 .page-sub {
   margin: -8px 0 22px;
   max-width: 62ch;

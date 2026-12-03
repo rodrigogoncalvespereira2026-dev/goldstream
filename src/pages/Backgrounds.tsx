@@ -2,13 +2,14 @@ import { BACKGROUNDS, useBackground } from '../lib/backgrounds'
 import { BackgroundScene } from '../components/BackgroundScene'
 import { CheckIcon, SparkleIcon } from '../components/Icons'
 import { cx } from '../lib/format'
+import { useBarraPagina } from '../lib/barra'
 
 export function Backgrounds() {
   const [active, setActive] = useBackground()
+  useBarraPagina('Fundos')
 
   return (
     <div>
-      <h1 className="page-title">Fundos</h1>
       <p className="page-sub">
         Escolhe um fundo animado para a app. Fica guardado neste dispositivo e aparece logo.
       </p>

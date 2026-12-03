@@ -11,6 +11,7 @@ import { TrackRow } from '../components/Cards'
 import { MusicNoteIcon, PlayIcon, TrashIcon } from '../components/Icons'
 import { formatLongDuration, plural } from '../lib/format'
 import { fecharTeclado } from '../lib/teclado'
+import { useBarraPagina } from '../lib/barra'
 import type { Navigate } from '../lib/nav'
 
 export function MyPlaylist({ id, navigate }: { id: string; navigate: Navigate }) {
@@ -21,6 +22,7 @@ export function MyPlaylist({ id, navigate }: { id: string; navigate: Navigate })
   // A confirmação é feita aqui dentro: o window.confirm não abre no WebView do
   // APK (devolve sempre "não") e a playlist nunca chegava a ser apagada.
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  useBarraPagina('Playlist')
 
   if (!playlist) {
     return (

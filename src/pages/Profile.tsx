@@ -4,6 +4,7 @@ import { plural } from '../lib/format'
 import { photoFromFile, useProfile } from '../lib/profile'
 import { fecharTeclado } from '../lib/teclado'
 import { formatListening, useStats } from '../lib/stats'
+import { useBarraPagina } from '../lib/barra'
 import { usePlayer } from '../lib/player'
 import { Avatar } from '../components/Avatar'
 import { Section } from '../components/Cards'
@@ -23,6 +24,7 @@ export function Profile({ navigate }: { navigate: Navigate }) {
   const { liked, recent, playQueue } = usePlayer()
   const [profile, setProfile] = useProfile()
   const stats = useStats()
+  useBarraPagina('Perfil')
   const [name, setName] = useState(profile.name)
   const [saved, setSaved] = useState(false)
   const [photoNote, setPhotoNote] = useState('')
@@ -73,7 +75,6 @@ export function Profile({ navigate }: { navigate: Navigate }) {
       <header className="profile-head">
         <Avatar name={profile.name} photo={profile.photo} className="profile-avatar" />
         <div>
-          <p className="profile-kicker">Perfil</p>
           <h1 className="profile-name">{profile.name}</h1>
           <p className="profile-sub">
             {plural(stats.plays, 'reprodução', 'reproduções')} ·{' '}

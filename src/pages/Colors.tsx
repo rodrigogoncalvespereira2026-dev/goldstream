@@ -1,13 +1,14 @@
 import { ACCENTS, useAccent } from '../lib/theme'
 import { CheckIcon, SparkleIcon } from '../components/Icons'
 import { cx } from '../lib/format'
+import { useBarraPagina } from '../lib/barra'
 
 export function Colors() {
   const [active, setActive] = useAccent()
+  useBarraPagina('Cores do tema')
 
   return (
     <div>
-      <h1 className="page-title">Cores do tema</h1>
       <p className="page-sub">
         A cor dos botões, das barras de progresso e dos destaques. Muda logo e fica guardada.
       </p>

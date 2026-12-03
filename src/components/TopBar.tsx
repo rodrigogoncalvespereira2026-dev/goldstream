@@ -4,6 +4,7 @@ import { useEscuta } from '../lib/voz'
 import type { Navigate } from '../lib/nav'
 import { cx } from '../lib/format'
 import { useProfile } from '../lib/profile'
+import { useBarraAtual } from '../lib/barra'
 import { Avatar } from './Avatar'
 
 type TopBarProps = {
@@ -38,6 +39,10 @@ export function TopBar({
 }: TopBarProps) {
   const [profile] = useProfile()
   const campoBusca = useRef<HTMLInputElement>(null)
+  // Título que a página atual pediu para mostrar na barra.
+  const pagina = useBarraAtual()
+  const tituloBarra = titulo ?? pagina.titulo
+  const semBusca = ocultarBusca || pagina.ocultarBusca
   // Falar o nome da música: o texto reconhecido entra na busca como se fosse escrito.
   const escuta = useEscuta(onQuery)
 
@@ -64,8 +69,8 @@ export function TopBar({
         </button>
       </div>
 
-      {ocultarBusca ? (
-        titulo ? <h1 className="topbar-title">{titulo}</h1> : null
+      {semBusca ? (
+        tituloBarra ? <h1 className="topbar-title">{tituloBarra}</h1> : null
       ) : definicoes ? (
         <label className="search-field">
           <SearchIcon size={20} />

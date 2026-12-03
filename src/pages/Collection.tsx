@@ -12,6 +12,7 @@ import { AlbumCard, Section, TrackRow } from '../components/Cards'
 import { ClockIcon, HeartIcon, MusicNoteIcon, PauseIcon, PlayIcon } from '../components/Icons'
 import { formatLongDuration, plural } from '../lib/format'
 import { usePlayer } from '../lib/player'
+import { useBarraPagina } from '../lib/barra'
 import type { Navigate, View } from '../lib/nav'
 
 type CollectionView = Extract<
@@ -119,6 +120,9 @@ export function Collection({ view, navigate }: { view: CollectionView; navigate:
       genre: view.name,
     }
   }, [view, liked, durations])
+
+  // O nome da coleção fica na capa; a barra diz de que tipo de página se trata.
+  useBarraPagina(view.type === 'liked' ? 'Curtidas' : data?.kicker)
 
   if (!data) {
     return (
