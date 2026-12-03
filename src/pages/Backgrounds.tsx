@@ -1,6 +1,6 @@
 import { BACKGROUNDS, useBackground } from '../lib/backgrounds'
 import { BackgroundScene } from '../components/BackgroundScene'
-import { CheckIcon, SparkleIcon } from '../components/Icons'
+import { CheckIcon, ShuffleIcon, SparkleIcon } from '../components/Icons'
 import { cx } from '../lib/format'
 import { useBarraPagina } from '../lib/barra'
 
@@ -8,11 +8,25 @@ export function Backgrounds() {
   const [active, setActive] = useBackground()
   useBarraPagina('Fundos')
 
+  // Sorteia entre os fundos animados, sem repetir o que já está escolhido.
+  const surpreender = () => {
+    const opcoes = BACKGROUNDS.filter((item) => item.id !== 'none' && item.id !== active)
+    const escolhido = opcoes[Math.floor(Math.random() * opcoes.length)]
+    if (escolhido) setActive(escolhido.id)
+  }
+
   return (
     <div>
       <p className="page-sub">
         Escolhe um fundo animado para a app. Fica guardado neste dispositivo e aparece logo.
       </p>
+
+      <div className="bg-actions">
+        <button type="button" className="bg-random" onClick={surpreender}>
+          <ShuffleIcon size={16} />
+          Surpreende-me
+        </button>
+      </div>
 
       <div className="bg-grid">
         {BACKGROUNDS.map((background) => {

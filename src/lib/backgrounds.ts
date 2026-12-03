@@ -27,6 +27,7 @@ export type BackgroundId =
   | 'fog'
   | 'storm'
   | 'ribbon'
+  | 'beat'
 
 export type Background = { id: BackgroundId; name: string; note: string }
 
@@ -57,7 +58,20 @@ export const BACKGROUNDS: Background[] = [
   { id: 'fog', name: 'Neblina', note: 'Cinzas frios e calmos' },
   { id: 'storm', name: 'Trovoada', note: 'Azul escuro com clarões' },
   { id: 'ribbon', name: 'Fita', note: 'Faixas diagonais a passar' },
+  { id: 'beat', name: 'Batida', note: 'Pulsa ao ritmo da música' },
 ]
+
+/**
+ * Tempo (batidas por minuto) de uma faixa, fixo para cada música entre 78 e 126.
+ * Não temos a onda do áudio (no telemóvel toca no motor nativo), por isso o ritmo
+ * vem da própria faixa: a mesma música pulsa sempre igual.
+ */
+export const tempoDaFaixa = (id: string | null | undefined): number => {
+  if (!id) return 96
+  let soma = 0
+  for (let i = 0; i < id.length; i += 1) soma = (soma * 131 + id.charCodeAt(i) * 17) % 100003
+  return 78 + (soma % 49)
+}
 
 const KEY = 'sonora:background'
 const EVENT = 'sonora:background'
