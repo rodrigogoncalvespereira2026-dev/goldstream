@@ -21,6 +21,12 @@ export type BackgroundId =
   | 'sakura'
   | 'rain'
   | 'gold'
+  | 'tide'
+  | 'synth'
+  | 'confetti'
+  | 'fog'
+  | 'storm'
+  | 'ribbon'
 
 export type Background = { id: BackgroundId; name: string; note: string }
 
@@ -45,6 +51,12 @@ export const BACKGROUNDS: Background[] = [
   { id: 'sakura', name: 'Cerejeira', note: 'Pétalas cor-de-rosa a cair' },
   { id: 'rain', name: 'Chuva', note: 'Riscos finos a descer' },
   { id: 'gold', name: 'Ouro', note: 'Dourado com brilho a passar' },
+  { id: 'tide', name: 'Maré', note: 'Ondas finas a subir devagar' },
+  { id: 'synth', name: 'Synthwave', note: 'Grelha roxa com sol ao fundo' },
+  { id: 'confetti', name: 'Confete', note: 'Pontos coloridos a cair' },
+  { id: 'fog', name: 'Neblina', note: 'Cinzas frios e calmos' },
+  { id: 'storm', name: 'Trovoada', note: 'Azul escuro com clarões' },
+  { id: 'ribbon', name: 'Fita', note: 'Faixas diagonais a passar' },
 ]
 
 const KEY = 'sonora:background'

@@ -4621,6 +4621,267 @@ img {
   animation: bg-sweep 11s ease-in-out infinite;
 }
 
+/* ---------------- Fundos animados (mais seis) ---------------- */
+
+/* Maré: as faixas sobem exatamente um período, por isso o ciclo não salta. */
+@keyframes bg-tide {
+  from {
+    transform: translate3d(0, 120px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bg-tide {
+  background: linear-gradient(180deg, #062a38 0%, #020b12 78%);
+}
+.bg-tide .bg-blob.a {
+  bottom: -36%;
+  left: -18%;
+  background: #0e7490;
+  opacity: 0.4;
+}
+.bg-tide .bg-blob.b {
+  top: -30%;
+  right: -22%;
+  background: #1d4ed8;
+  opacity: 0.3;
+}
+.bg-tide .bg-blob.c {
+  top: 32%;
+  left: 38%;
+  background: #22d3ee;
+  opacity: 0.22;
+}
+.bg-tide::after {
+  content: '';
+  position: absolute;
+  inset: -30% 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(125, 211, 252, 0.14) 0 2px,
+    transparent 2px 120px
+  );
+  will-change: transform;
+  animation: bg-tide 26s linear infinite;
+}
+
+/* Synthwave: sol roxo em degradê e uma grelha em perspetiva a correr para o fundo. */
+@keyframes bg-gridlines {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 0, 0 56px;
+  }
+}
+
+.bg-synth {
+  background:
+    radial-gradient(circle at 50% 62%, rgba(255, 92, 168, 0.42), transparent 46%),
+    linear-gradient(180deg, #21002f 0%, #08010f 78%);
+}
+.bg-synth .bg-blob.a {
+  top: -34%;
+  right: -20%;
+  background: #7c3aed;
+  opacity: 0.4;
+}
+.bg-synth .bg-blob.b {
+  bottom: -40%;
+  left: -22%;
+  background: #db2777;
+  opacity: 0.34;
+}
+.bg-synth .bg-blob.c {
+  top: 46%;
+  left: 30%;
+  background: #f472b6;
+  opacity: 0.18;
+}
+.bg-synth::after {
+  content: '';
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: -4%;
+  height: 58%;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 132, 204, 0.4) 0 1.5px, transparent 1.5px 64px),
+    repeating-linear-gradient(180deg, rgba(255, 132, 204, 0.34) 0 1.5px, transparent 1.5px 56px);
+  transform: perspective(300px) rotateX(64deg);
+  transform-origin: bottom center;
+  animation: bg-gridlines 7s linear infinite;
+}
+
+/* Confete: pontos de várias cores a cair sem parar. */
+@keyframes bg-confete {
+  from {
+    transform: translate3d(0, -300px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bg-confetti {
+  background: radial-gradient(circle at 50% 0%, #141a33, #05060c 72%);
+}
+.bg-confetti .bg-blob.a {
+  top: -32%;
+  left: -18%;
+  background: #6366f1;
+  opacity: 0.32;
+}
+.bg-confetti .bg-blob.b {
+  right: -24%;
+  bottom: -36%;
+  background: #db2777;
+  opacity: 0.28;
+}
+.bg-confetti .bg-blob.c {
+  display: none;
+}
+.bg-confetti::after {
+  content: '';
+  position: absolute;
+  /* A camada é mais alta do que o deslocamento, senão fica um vazio no topo. */
+  inset: -70% 0;
+  background-image:
+    radial-gradient(4px 6px at 30px 50px, rgba(255, 99, 132, 0.95), transparent 70%),
+    radial-gradient(3px 5px at 120px 140px, rgba(255, 206, 86, 0.9), transparent 70%),
+    radial-gradient(4px 6px at 200px 230px, rgba(75, 192, 192, 0.9), transparent 70%),
+    radial-gradient(3px 5px at 80px 270px, rgba(153, 102, 255, 0.9), transparent 70%),
+    radial-gradient(4px 6px at 220px 60px, rgba(255, 159, 64, 0.9), transparent 70%),
+    radial-gradient(3px 5px at 160px 30px, rgba(96, 165, 250, 0.9), transparent 70%),
+    radial-gradient(4px 6px at 20px 180px, rgba(52, 211, 153, 0.9), transparent 70%),
+    radial-gradient(3px 5px at 190px 130px, rgba(244, 114, 182, 0.9), transparent 70%),
+    radial-gradient(4px 6px at 100px 20px, rgba(253, 224, 71, 0.9), transparent 70%),
+    radial-gradient(3px 5px at 60px 220px, rgba(129, 140, 248, 0.9), transparent 70%);
+  background-size: 240px 300px;
+  opacity: 0.8;
+  will-change: transform;
+  animation: bg-confete 30s linear infinite;
+}
+
+/* Neblina: nuvens cinzentas muito lentas e um véu a passar. */
+.bg-fog {
+  background: linear-gradient(180deg, #1b2430 0%, #070a0d 76%);
+}
+.bg-fog .bg-blob.a {
+  top: -40%;
+  left: -24%;
+  background: #94a3b8;
+  opacity: 0.22;
+  animation-duration: 48s;
+}
+.bg-fog .bg-blob.b {
+  right: -26%;
+  bottom: -44%;
+  background: #64748b;
+  opacity: 0.2;
+  animation-duration: 62s;
+}
+.bg-fog .bg-blob.c {
+  top: 20%;
+  left: 30%;
+  background: #cbd5e1;
+  opacity: 0.12;
+  animation-duration: 74s;
+}
+.bg-fog .bg-shine {
+  inset: -20%;
+  opacity: 1;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(226, 232, 240, 0.07) 50%,
+    transparent 58%
+  );
+  will-change: transform;
+  animation: bg-sweep 26s ease-in-out infinite;
+}
+
+/* Trovoada: clarão curto de vez em quando, o resto do tempo é céu escuro. */
+@keyframes bg-flash {
+  0%,
+  46%,
+  100% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.12;
+  }
+  52% {
+    opacity: 0.55;
+  }
+  58% {
+    opacity: 0;
+  }
+}
+
+.bg-storm {
+  background: linear-gradient(180deg, #0a1220 0%, #03060c 74%);
+}
+.bg-storm .bg-blob.a {
+  top: -34%;
+  left: -20%;
+  background: #1e3a8a;
+  opacity: 0.4;
+}
+.bg-storm .bg-blob.b {
+  right: -24%;
+  bottom: -34%;
+  background: #312e81;
+  opacity: 0.34;
+}
+.bg-storm .bg-blob.c {
+  display: none;
+}
+.bg-storm .bg-shine {
+  inset: 0;
+  background: radial-gradient(circle at 62% 18%, rgba(191, 219, 254, 0.5), transparent 46%);
+  will-change: opacity;
+  animation: bg-flash 9s ease-in-out infinite;
+}
+
+/* Fita: faixas diagonais de duas cores a atravessar devagar. */
+.bg-ribbon {
+  background: linear-gradient(180deg, #10101a 0%, #05050a 76%);
+}
+.bg-ribbon .bg-blob.a {
+  top: -30%;
+  left: -18%;
+  background: #06b6d4;
+  opacity: 0.3;
+}
+.bg-ribbon .bg-blob.b {
+  right: -26%;
+  bottom: -36%;
+  background: #a855f7;
+  opacity: 0.28;
+}
+.bg-ribbon .bg-blob.c {
+  display: none;
+}
+.bg-ribbon .bg-shine {
+  inset: -40%;
+  opacity: 1;
+  background: repeating-linear-gradient(
+    108deg,
+    transparent 0 60px,
+    rgba(56, 189, 248, 0.16) 60px 84px,
+    transparent 84px 128px,
+    rgba(217, 70, 239, 0.14) 128px 152px
+  );
+  will-change: transform;
+  animation: bg-sweep 24s ease-in-out infinite;
+}
+
 /* ---------------- Conta ---------------- */
 
 .auth-screen {
