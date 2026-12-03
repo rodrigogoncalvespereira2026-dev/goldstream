@@ -17,6 +17,7 @@ export type AccentId =
   | 'lavanda'
   | 'prata'
   | 'areia'
+  | 'dourado'
 
 export type Accent = { id: AccentId; name: string; color: string; hover: string; ink: string }
 
@@ -37,6 +38,7 @@ export const ACCENTS: Accent[] = [
   { id: 'lavanda', name: 'Lavanda', color: '#c4b5fd', hover: '#d3c8fe', ink: '#120a24' },
   { id: 'prata', name: 'Prata', color: '#e2e8f0', hover: '#eef2f8', ink: '#111318' },
   { id: 'areia', name: 'Areia', color: '#d8c9a3', hover: '#e3d6b6', ink: '#16130a' },
+  { id: 'dourado', name: 'Dourado', color: '#d4af37', hover: '#e0bf4a', ink: '#16120a' },
 ]
 
 const KEY = 'sonora:accent'
