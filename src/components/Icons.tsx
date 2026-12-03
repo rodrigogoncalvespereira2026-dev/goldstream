@@ -129,8 +129,10 @@ export const MoreIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const RefreshIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <path d="M20.5 12a8.5 8.5 0 1 1-2.9-6.4" />
-    <path d="M20.8 3.4v5.2h-5.2" />
+    <path d="M4.3 10.2a8 8 0 0 1 13.4-3.6" />
+    <path d="M19.7 13.8a8 8 0 0 1-13.4 3.6" />
+    <path d="M18.4 3.2v4.2h-4.2" />
+    <path d="M5.6 20.8v-4.2h4.2" />
   </svg>
 )
 
@@ -173,8 +175,12 @@ export const ChevronRightIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const ShieldIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <path d="M12 3.2 5.4 5.8v5.4c0 4.2 2.7 7.6 6.6 9.6 3.9-2 6.6-5.4 6.6-9.6V5.8z" />
-    <path d="m9.2 11.8 2 2 3.6-3.8" />
+    <path
+      d="M12 2.8 4.9 5.5v5.6c0 4.6 3 8.3 7.1 10.3 4.1-2 7.1-5.7 7.1-10.3V5.5z"
+      fill="currentColor"
+      fillOpacity="0.12"
+    />
+    <path d="m8.8 11.7 2.3 2.3 4.3-4.5" />
   </svg>
 )
 
@@ -196,9 +202,9 @@ export const PaletteIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const InfoIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <circle cx="12" cy="12" r="8.6" />
-    <path d="M12 11v5.2" />
-    <circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="8.8" fill="currentColor" fillOpacity="0.12" />
+    <path d="M12 11.3v5.3" />
+    <circle cx="12" cy="7.9" r="1.05" fill="currentColor" stroke="none" />
   </svg>
 )
 
@@ -257,8 +263,16 @@ export const MusicNoteIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const SparkleIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <path d="M11 4l1.7 4.6L17 10l-4.3 1.4L11 16l-1.7-4.6L5 10l4.3-1.4z" />
-    <path d="M17.5 15.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" />
+    <path
+      d="M10.4 2.9c.7 4.5 2.1 5.9 6.6 6.6-4.5.7-5.9 2.1-6.6 6.6-.7-4.5-2.1-5.9-6.6-6.6 4.5-.7 5.9-2.1 6.6-6.6z"
+      fill="currentColor"
+      fillOpacity="0.16"
+    />
+    <path
+      d="M18.3 14.4c.32 2.1.95 2.73 3.05 3.05-2.1.32-2.73.95-3.05 3.05-.32-2.1-.95-2.73-3.05-3.05 2.1-.32 2.73-.95 3.05-3.05z"
+      fill="currentColor"
+      fillOpacity="0.5"
+    />
   </svg>
 )
 
@@ -277,8 +291,8 @@ export const DownloadIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const UserIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <circle cx="12" cy="8.5" r="3.6" />
-    <path d="M5 20c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2" />
+    <circle cx="12" cy="8.3" r="3.8" fill="currentColor" fillOpacity="0.14" />
+    <path d="M4.6 20.3c.5-3.5 3.6-5.7 7.4-5.7s6.9 2.2 7.4 5.7" />
   </svg>
 )
 
@@ -292,8 +306,12 @@ export const RadioIcon = ({ size = 24, ...rest }: IconProps) => (
 
 export const VideoIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="m10.5 9.5 4.5 2.5-4.5 2.5z" />
+    <rect x="2.7" y="4.7" width="18.6" height="14.6" rx="4.4" fill="currentColor" fillOpacity="0.12" />
+    <path
+      d="M10.3 9c0-.55.58-.9 1.07-.62l4.55 2.62c.48.27.48.97 0 1.25L11.37 15c-.49.28-1.07-.07-1.07-.62z"
+      fill="currentColor"
+      stroke="none"
+    />
   </svg>
 )
 
