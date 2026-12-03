@@ -186,6 +186,7 @@ function Opcao({
             {valor && <span className="settings-opcao-valor">{valor}</span>}
           </div>
         )}
+        {controlo}
         {explicacao && (
           <button
             ref={infoRef}
@@ -199,7 +200,6 @@ function Opcao({
             <InfoIcon size={16} />
           </button>
         )}
-        {controlo}
       </div>
       {caixa && explicacao
         ? createPortal(
