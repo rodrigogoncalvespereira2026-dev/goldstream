@@ -4896,6 +4896,9 @@ img {
   opacity: 0.16;
   filter: blur(72px);
   animation: bg-thump var(--beat, 0.62s) cubic-bezier(0.22, 0.75, 0.3, 1) infinite;
+  /* Começa no ponto da batida em que a música está, não no início do ciclo. */
+  animation-delay: calc(var(--fase, 0s) * -1);
+  animation-name: var(--anim, bg-thump);
 }
 .bg-beat .bg-blob.b {
   top: 46%;
@@ -4906,7 +4909,8 @@ img {
   background: #a855f7;
   opacity: 0.22;
   animation: bg-thump var(--beat, 0.62s) cubic-bezier(0.22, 0.75, 0.3, 1) infinite;
-  animation-delay: calc(var(--beat, 0.62s) / -2);
+  animation-delay: calc((var(--fase, 0s) + var(--beat, 0.62s) / 2) * -1);
+  animation-name: var(--anim, bg-thump);
 }
 .bg-beat .bg-blob.c {
   display: none;
@@ -4914,8 +4918,10 @@ img {
 .bg-beat .bg-shine {
   inset: 0;
   opacity: 1;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), transparent 56%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 56%);
   animation: bg-thump-bar calc(var(--beat, 0.62s) * 4) ease-in-out infinite;
+  animation-delay: calc(var(--fase, 0s) * -1);
+  animation-name: var(--anim-bar, bg-thump-bar);
 }
 
 @keyframes bg-thump {
@@ -4934,6 +4940,34 @@ img {
 }
 
 @keyframes bg-thump-bar {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.4;
+    transform: scale(1.04);
+  }
+}
+
+/* Cópias com outro nome: trocar de nome reinicia o ciclo, e é assim que a
+   batida volta a ficar em fase sem depender de JavaScript a cada fotograma. */
+@keyframes bg-thump-b {
+  0% {
+    transform: scale(1.1);
+    opacity: 0.4;
+  }
+  26% {
+    transform: scale(1.01);
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.12;
+  }
+}
+
+@keyframes bg-thump-bar-b {
   from {
     opacity: 0.9;
     transform: scale(1);
