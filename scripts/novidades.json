@@ -24,5 +24,8 @@
   "10": [
     "APK próprio, sem depender da Median: deixa de aparecer o aviso de demonstração expirada.",
     "A app passa a saber a versão que está instalada e avisa quando há uma nova."
+  ],
+  "11": [
+    "A atualização passa a ser instalada dentro da app, sem abrir o ficheiro no browser."
   ]
 }

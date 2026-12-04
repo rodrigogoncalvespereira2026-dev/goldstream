@@ -1,8 +1,7 @@
 {
-  "versao": "1.0.7",
-  "codigo": 10,
+  "versao": "1.0.8",
+  "codigo": 11,
   "novidades": [
-    "APK próprio, sem depender da Median: deixa de aparecer o aviso de demonstração expirada.",
-    "A app passa a saber a versão que está instalada e avisa quando há uma nova."
+    "A atualização passa a ser instalada dentro da app, sem abrir o ficheiro no browser."
   ]
 }
