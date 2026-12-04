@@ -27,5 +27,8 @@
   ],
   "11": [
     "A atualização passa a ser instalada dentro da app, sem abrir o ficheiro no browser."
+  ],
+  "12": [
+    "As músicas do YouTube voltam a tocar na app, com o áudio extraído no telemóvel e reprodução em segundo plano."
   ]
 }

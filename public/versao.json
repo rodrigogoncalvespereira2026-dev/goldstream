@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.8",
-  "codigo": 11,
+  "versao": "1.0.9",
+  "codigo": 12,
   "novidades": [
-    "A atualização passa a ser instalada dentro da app, sem abrir o ficheiro no browser."
+    "As músicas do YouTube voltam a tocar na app, com o áudio extraído no telemóvel e reprodução em segundo plano."
   ]
 }

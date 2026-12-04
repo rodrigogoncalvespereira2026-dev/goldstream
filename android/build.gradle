@@ -21,6 +21,8 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // NewPipeExtractor (extração do áudio do YouTube no telemóvel).
+        maven { url 'https://jitpack.io' }
     }
 }
 
