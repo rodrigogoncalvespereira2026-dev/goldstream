@@ -363,12 +363,9 @@ export async function resolveYouTubeAudio(
     }
   }
 
-  // No telemóvel não vale a pena esperar pelas instâncias públicas: devolvem 404 e
-  // demoram. Sem áudio nativo, a app passa já para o player do YouTube.
-  if (Capacitor.isNativePlatform()) {
-    audioFailureCache.set(videoId, Date.now())
-    return null
-  }
+  // Dentro do APK também se tenta a extração das instâncias públicas: sem o plugin
+  // nativo de áudio do YouTube, desistir aqui deixava todas as faixas do YouTube
+  // mudas (a app dizia "Não consegui tocar estas músicas").
 
   // Todas as instâncias ao mesmo tempo e com tempo limite: antes eram pedidas uma
   // a uma e sem limite, e uma instância pendurada deixava a música dezenas de
