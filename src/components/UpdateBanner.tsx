@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  carregarVersaoNativa,
   haVersaoNova,
   instalarAtualizacao,
   isAppEmpacotada,
@@ -21,9 +22,12 @@ export function UpdateBanner() {
   useEffect(() => {
     if (!isAppEmpacotada()) return
     let vivo = true
-    void versaoPublicada().then((publicada) => {
-      if (vivo && haVersaoNova(publicada)) setNova(publicada)
-    })
+    // Espera pela versão do APK: sem ela a comparação usaria a versão do site.
+    void carregarVersaoNativa()
+      .then(() => versaoPublicada())
+      .then((publicada) => {
+        if (vivo && haVersaoNova(publicada)) setNova(publicada)
+      })
     return () => {
       vivo = false
     }

@@ -21,6 +21,49 @@ type AppUpdatePlugin = {
 
 const AppUpdate = registerPlugin<AppUpdatePlugin>('AppUpdate')
 
+type AppVersionPlugin = {
+  getInfo(): Promise<{ nome?: unknown; codigo?: unknown }>
+}
+
+const AppVersion = registerPlugin<AppVersionPlugin>('AppVersion')
+
+/** Versão do APK instalado, lida pelo plugin nativo (PackageManager). */
+let versaoNativa: { nome: string; codigo: number } | null = null
+const ouvintesVersao = new Set<() => void>()
+let pedidoVersao: Promise<void> | null = null
+
+/** Avisa quando a versão instalada fica conhecida (para a página se redesenhar). */
+export function observarVersaoNativa(aoMudar: () => void): () => void {
+  ouvintesVersao.add(aoMudar)
+  return () => {
+    ouvintesVersao.delete(aoMudar)
+  }
+}
+
+/** Versão que o plugin nativo já devolveu, ou null no browser e antes da leitura. */
+export function versaoNativaConhecida(): { nome: string; codigo: number } | null {
+  return versaoNativa
+}
+
+/**
+ * Lê a versão do APK uma única vez. Fora do APK (site aberto no browser) não há
+ * plugin e a leitura é ignorada.
+ */
+export function carregarVersaoNativa(): Promise<void> {
+  if (versaoNativa || !Capacitor.isNativePlatform()) return Promise.resolve()
+  pedidoVersao ??= AppVersion.getInfo()
+    .then((info) => {
+      const codigo = Number(info?.codigo)
+      if (!Number.isFinite(codigo)) return
+      versaoNativa = { nome: String(info?.nome || VERSAO_APP.nome), codigo }
+      ouvintesVersao.forEach((avisa) => avisa())
+    })
+    .catch(() => {
+      // APK antigo, sem o plugin: fica a versão do bundle.
+    })
+  return pedidoVersao
+}
+
 /**
  * Pergunta ao site qual é a versão publicada. Sem rede não há aviso: devolve null e a
  * app segue como está. Compara-se o `codigo` (número), nunca o texto da versão.
@@ -71,11 +114,11 @@ export function isAppEmpacotada(): boolean {
 }
 
 /**
- * Sabemos a versão instalada? Só a app Android que injeta a ponte nativa a sabe dizer;
- * no browser (e nos APK antigos, feitos noutro embrulho) temos apenas a versão do site.
+ * Sabemos a versão instalada? Dentro do APK o plugin nativo diz-mo; no browser
+ * (e em APK antigos, feitos noutro embrulho) temos apenas a versão do site.
  */
 export function versaoConhecida(): boolean {
-  return appNativa() !== null
+  return appNativa() !== null || versaoNativa !== null
 }
 
 /**
@@ -83,7 +126,7 @@ export function versaoConhecida(): boolean {
  * própria versão (a mesma que ele publica), por isso nunca detetava nada de novo.
  */
 export function versaoInstalada(): { nome: string; codigo: number } {
-  const info = appNativa()
+  const info = appNativa() ?? versaoNativa
   return {
     nome: String(info?.nome || VERSAO_APP.nome),
     codigo: Number(info?.codigo ?? VERSAO_APP.codigo),

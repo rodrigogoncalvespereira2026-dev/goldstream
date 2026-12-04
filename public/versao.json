@@ -1,8 +1,8 @@
 {
-  "versao": "1.0.6",
-  "codigo": 9,
+  "versao": "1.0.7",
+  "codigo": 10,
   "novidades": [
-    "Pesquisa por voz dentro da app: toca no microfone e fala o nome da música.",
-    "O texto reconhecido vai direito para a pesquisa."
+    "APK próprio, sem depender da Median: deixa de aparecer o aviso de demonstração expirada.",
+    "A app passa a saber a versão que está instalada e avisa quando há uma nova."
   ]
 }

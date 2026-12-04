@@ -6,6 +6,7 @@ import App from './App'
 import './styles.css'
 import { applyAccent, readAccent } from './lib/theme'
 import { restaurarSessao } from './lib/account'
+import { carregarVersaoNativa } from './lib/update'
 
 // A cor do tema entra antes do primeiro desenho.
 applyAccent(readAccent())
@@ -34,6 +35,10 @@ function arrancar() {
     </StrictMode>,
   )
 }
+
+// Dentro do APK, a versão instalada vem do plugin nativo: pedir cedo, para as
+// Definições e o aviso de atualização já lerem o número certo.
+void carregarVersaoNativa()
 
 // A sessão é confirmada no servidor (e os dados da conta carregados) antes do
 // primeiro desenho, senão a app abria com os dados de outra conta durante um

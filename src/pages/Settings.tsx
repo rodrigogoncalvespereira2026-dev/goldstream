@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Capacitor } from '@capacitor/core'
@@ -22,10 +22,13 @@ import { BACKGROUNDS, useBackground } from '../lib/backgrounds'
 import {
   downloadUpdate,
   haVersaoNova,
+  carregarVersaoNativa,
   instalarAtualizacao,
+  observarVersaoNativa,
   reloadApp,
   versaoConhecida,
   versaoInstalada,
+  versaoNativaConhecida,
   versaoPublicada,
 } from '../lib/update'
 import { signOut, useAccount } from '../lib/account'
@@ -243,6 +246,8 @@ export function Settings({
   aoMudarProcura: (valor: string) => void
 }) {
   const [updateNote, setUpdateNote] = useState('')
+  // A versão do APK chega do plugin nativo já depois do primeiro desenho.
+  useSyncExternalStore(observarVersaoNativa, versaoNativaConhecida, () => null)
   const [background] = useBackground()
   const currentBackground = BACKGROUNDS.find((item) => item.id === background)
   const [accent] = useAccent()
@@ -356,6 +361,8 @@ export function Settings({
 
   const atualizarApp = async () => {
     setUpdateNote('A procurar atualização…')
+    // Sem a versão do APK instalado a comparação seria feita com a do site.
+    await carregarVersaoNativa()
     const publicada = await versaoPublicada()
     if (!publicada) {
       setUpdateNote(`Sem ligação ao servidor. Está na versão ${versaoInstalada().nome}.`)
