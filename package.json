@@ -8,7 +8,7 @@
     "build": "npm run versao && tsc --noEmit && vite build",
     "versao": "node scripts/versao.mjs",
     "preview": "vite preview",
-    "android:sync": "npm run build && rm -f dist/goldenstream.apk && npx cap sync android",
+    "android:sync": "npm run build && rm -f dist/goldenstream.apk dist/goldenstream-median.apk && npx cap sync android",
     "android:open": "npx cap open android",
     "android:apk": "npm run android:sync && cd android && .\\gradlew.bat assembleDebug"
   },

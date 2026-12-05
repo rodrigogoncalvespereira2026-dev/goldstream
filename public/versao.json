@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.9",
-  "codigo": 12,
+  "versao": "1.0.10",
+  "codigo": 13,
   "novidades": [
-    "As músicas do YouTube voltam a tocar na app, com o áudio extraído no telemóvel e reprodução em segundo plano."
+    "A app fica sempre na vertical, sem rodar para a horizontal."
   ]
 }

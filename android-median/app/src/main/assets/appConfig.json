@@ -10,10 +10,10 @@
     "userAgentRegexes": [],
     "replaceStrings": [],
     "screenOrientation": {
-      "iphone": null,
-      "ipad": null,
-      "androidPhone": null,
-      "androidTablet": null
+      "iphone": "portrait",
+      "ipad": "portrait",
+      "androidPhone": "portrait",
+      "androidTablet": "portrait"
     },
     "nativeBridgeUrls": [],
     "languages": [],
