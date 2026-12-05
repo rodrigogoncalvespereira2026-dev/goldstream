@@ -1,4 +1,3 @@
-import { pipeline } from 'node:stream/promises'
 import { Ytdl } from '@distube/ytdl-core'
 
 /**
@@ -71,6 +70,10 @@ const lerIntervalo = (cabecalho, total) => {
 }
 
 const responder = (res, estado, corpo) => {
+  if (res.headersSent) {
+    res.destroy()
+    return
+  }
   res.writeHead(estado, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -78,6 +81,22 @@ const responder = (res, estado, corpo) => {
   })
   res.end(JSON.stringify(corpo))
 }
+
+/** Falha depressa em vez de deixar o telemóvel à espera do YouTube. */
+const comPrazo = (promessa, ms, mensagem) =>
+  new Promise((resolver, rejeitar) => {
+    const guarda = setTimeout(() => rejeitar(new Error(mensagem)), ms)
+    promessa.then(
+      (valor) => {
+        clearTimeout(guarda)
+        resolver(valor)
+      },
+      (erro) => {
+        clearTimeout(guarda)
+        rejeitar(erro)
+      },
+    )
+  })
 
 /**
  * Envia o áudio do vídeo. Aceita pedidos parciais (Range) para a barra de progresso
@@ -89,9 +108,59 @@ export async function transmitirAudioYouTube(req, res, videoId) {
     return
   }
 
-  const { info, formato } = await preparar(videoId)
+  let info
+  let formato
+  try {
+    const pronto = await comPrazo(
+      preparar(videoId),
+      20_000,
+      'O YouTube não respondeu ao pedido desta música.',
+    )
+    info = pronto.info
+    formato = pronto.formato
+  } catch (erro) {
+    console.warn(`áudio ${videoId} (ficha): ${erro?.message || erro}`)
+    responder(res, 502, { erro: String(erro?.message || 'Falha ao obter o áudio.') })
+    return
+  }
+
   const total = Number(formato.contentLength) || 0
   const pedido = req.headers.range && total > 0 ? lerIntervalo(req.headers.range, total) : null
+
+  if (req.method === 'HEAD') {
+    res.writeHead(200, {
+      'Content-Type': formato.mimeType || 'audio/mp4',
+      'Accept-Ranges': 'bytes',
+      ...(total > 0 ? { 'Content-Length': String(total) } : {}),
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    })
+    res.end()
+    return
+  }
+
+  // O leitor da biblioteca volta a resolver o endereço se o YouTube o expirar e
+  // repete um pedido cortado a meio, por isso não é preciso adivinhar aqui.
+  const fluxo = yt.open(info, formato).read(
+    pedido ? { range: { start: pedido.inicio, end: pedido.fim } } : undefined,
+  )
+  const leitor = fluxo[Symbol.asyncIterator]()
+
+  // Os cabeçalhos só saem depois dos primeiros bytes: assim, se o YouTube recusar
+  // a música, o telemóvel recebe um erro explicado em vez de um silêncio.
+  let primeiro
+  try {
+    primeiro = await comPrazo(
+      leitor.next(),
+      25_000,
+      'O YouTube não começou a enviar o áudio desta música.',
+    )
+  } catch (erro) {
+    fluxo.destroy()
+    console.warn(`áudio ${videoId} (início): ${erro?.message || erro}`)
+    responder(res, 502, { erro: String(erro?.message || 'Falha ao obter o áudio.') })
+    return
+  }
 
   res.writeHead(pedido ? 206 : 200, {
     'Content-Type': formato.mimeType || 'audio/mp4',
@@ -108,38 +177,37 @@ export async function transmitirAudioYouTube(req, res, videoId) {
     'Access-Control-Allow-Origin': '*',
   })
 
-  if (req.method === 'HEAD') {
-    res.end()
-    return
-  }
-
-  // O leitor da biblioteca volta a resolver o endereço se o YouTube o expirar e
-  // repete o pedido cortado a meio, por isso não é preciso adivinhar aqui.
-  const fluxo = yt.open(info, formato).read(
-    pedido ? { range: { start: pedido.inicio, end: pedido.fim } } : undefined,
-  )
-
-  // Se o YouTube não mandar nada em 25 s, não se deixa o telemóvel à espera.
-  let recebeu = false
-  const guarda = setTimeout(() => {
-    if (!recebeu) fluxo.destroy(new Error('O YouTube demorou a responder.'))
-  }, 25_000)
-  fluxo.once('data', () => {
-    recebeu = true
-    clearTimeout(guarda)
-  })
-  fluxo.once('close', () => clearTimeout(guarda))
-
   try {
-    // pipeline trata da pressão do cliente e fecha os dois lados se um falhar.
-    await pipeline(fluxo, res)
+    // Escreve respeitando a pressão do cliente (o telemóvel lê enquanto toca).
+    const escrever = async (bloco) => {
+      if (res.write(bloco)) return true
+      return new Promise((continuar) => {
+        const seguir = () => {
+          res.off('drain', seguir)
+          res.off('close', seguir)
+          continuar(!res.destroyed)
+        }
+        res.once('drain', seguir)
+        res.once('close', seguir)
+      })
+    }
+
+    if (!primeiro.done && primeiro.value) {
+      if (!(await escrever(primeiro.value))) return
+      for (;;) {
+        const { done, value } = await leitor.next()
+        if (done) break
+        if (!value || !(await escrever(value))) return
+      }
+    }
+    res.end()
   } catch (erro) {
     // Telemóvel que desliga a meio, ou YouTube que corta: nada a fazer.
-    if (!res.writableEnded) res.destroy()
-    if (!/premature|aborted|closed/i.test(String(erro?.message || ''))) {
-      console.warn(`áudio ${videoId}: ${erro?.message || erro}`)
+    if (!/premature|aborted|closed|destroy/i.test(String(erro?.message || ''))) {
+      console.warn(`áudio ${videoId} (envio): ${erro?.message || erro}`)
     }
   } finally {
-    clearTimeout(guarda)
+    fluxo.destroy()
+    if (!res.writableEnded) res.destroy()
   }
 }
