@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.15",
-  "codigo": 18,
+  "versao": "1.0.16",
+  "codigo": 19,
   "novidades": [
-    "As músicas do YouTube passam a tocar mesmo quando a app não consegue extrair o áudio: a faixa toca no player do YouTube."
+    "Esta versão é a 1.0.11 tal como estava: só o número da versão mudou."
   ]
 }

@@ -37,17 +37,7 @@
   "14": [
     "Sempre que houver versão nova, a app pergunta no ecrã com o botão Atualizar."
   ],
-  "15": [
-    "Ecrã de abertura com o logótipo e o nome da app, sobre fundo preto."
-  ],
-  "16": [
-    "Tocar numa música arranca mais depressa: o áudio é obtido em paralelo, sem ficar parado no 0:00.",
-    "O ecrã de abertura deixa de pesar na reprodução."
-  ],
-  "17": [
-    "O áudio volta a funcionar como na versão 1.0.11: a música extraída no telemóvel toca como antes."
-  ],
-  "18": [
-    "As músicas do YouTube passam a tocar mesmo quando a app não consegue extrair o áudio: a faixa toca no player do YouTube."
+  "19": [
+    "Esta versão é a 1.0.11 tal como estava: só o número da versão mudou."
   ]
 }

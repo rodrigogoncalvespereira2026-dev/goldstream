@@ -285,15 +285,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Fora do nativo o som sai do elemento de áudio ou, em último caso, do iframe. No
   // telemóvel manda o ExoPlayer: o iframe do YouTube não toca dentro da app (ficava
   // mudo a 0:00 e a música nunca passava à seguinte), por isso nunca é usado lá.
-  // No telemóvel o player do YouTube só entra quando nem o extrator nem o
-  // servidor deram o áudio: é melhor ouvir no player do YouTube do que ficar em
-  // silêncio (era isto que fazia a música parecer "travada").
-  const usesIframe = Boolean(
-    isYouTube &&
-      !ytAudioSrc &&
-      !ytAudioPending &&
-      (!nativePlatform || Boolean(current && ytAudioFailed[current.id])),
-  )
+  const usesIframe = Boolean(isYouTube && !ytAudioSrc && !ytAudioPending && !nativePlatform)
 
   const stateRef = useRef({ order, pos, repeat })
   stateRef.current = { order, pos, repeat }
@@ -862,13 +854,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
 
         if (!src) {
-          // Faixa do YouTube sem áudio direto: toca no player do YouTube e não
-          // pode ser saltada (a fila ia toda à frente sem tocar nada).
-          if (track.provider === 'youtube' && track.videoId) {
-            setYtAudioFailed((prev) => (prev[track.id] ? prev : { ...prev, [track.id]: true }))
-            setPlayerNotice(null)
-            return
-          }
           failedTracksRef.current.add(track.id)
           const { order: list, pos: index } = stateRef.current
           const remaining = list.slice(index + 1).find((id) => !failedTracksRef.current.has(id))

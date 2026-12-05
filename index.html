@@ -20,46 +20,8 @@
       rel="stylesheet"
     />
     <title>goldenstream — música para tudo</title>
-    <!-- Imagem de recurso do splash: aparece enquanto o vídeo carrega (33 KB). -->
-    <link rel="preload" as="image" href="/splash-logo.jpg" />
-    <!-- Ecrã de abertura: o vídeo da marca (public/splash.mp4, 190 KB, 1,6 s).
-         Estilos aqui dentro para valer antes do CSS e do JS; a classe .sai
-         chega quando a app desenha o primeiro ecrã (src/main.tsx). -->
-    <style>
-      #splash {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        width: 100%;
-        height: 100%;
-        display: block;
-        background: #000;
-        object-fit: contain;
-        opacity: 1;
-        transition: opacity 0.45s ease;
-        pointer-events: none;
-      }
-      #splash.sai {
-        opacity: 0;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #splash {
-          transition: none;
-        }
-      }
-    </style>
   </head>
   <body>
-    <video
-      id="splash"
-      src="/splash.mp4"
-      poster="/splash-logo.jpg"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
-      aria-label="goldenstream a abrir"
-    ></video>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

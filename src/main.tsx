@@ -28,49 +28,12 @@ const encontrado = document.getElementById('root')
 if (!encontrado) throw new Error('Elemento #root não encontrado')
 const container: HTMLElement = encontrado
 
-function tirarSplash() {
-  const splash = document.getElementById('splash')
-  if (!splash) return
-  const sair = () => {
-    splash.classList.add('sai')
-    window.setTimeout(() => {
-      // Calar e libertar o vídeo antes de o tirar: um <video> removido do DOM
-      // continua a descodificar em segundo plano e deixava a app toda a arrastar
-      // enquanto a música tocava.
-      if (splash instanceof HTMLVideoElement) {
-        try {
-          splash.pause()
-          splash.removeAttribute('src')
-          splash.load()
-        } catch {
-          /* já sem media */
-        }
-      }
-      splash.remove()
-    }, 500)
-  }
-  if (splash instanceof HTMLVideoElement) {
-    // O splash só corre com a app à vista.
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') splash.pause()
-    })
-    if (splash.error) {
-      window.setTimeout(sair, 800)
-      return
-    }
-    void splash.play().catch(() => window.setTimeout(sair, 800))
-  }
-  sair()
-}
-
 function arrancar() {
   createRoot(container).render(
     <StrictMode>
       <App />
     </StrictMode>,
   )
-  // O ecrã de abertura (index.html) fica até a app desenhar o primeiro ecrã.
-  tirarSplash()
 }
 
 // Dentro do APK, a versão instalada vem do plugin nativo: pedir cedo, para as
