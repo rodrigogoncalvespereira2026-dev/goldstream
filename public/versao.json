@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.14",
-  "codigo": 17,
+  "versao": "1.0.15",
+  "codigo": 18,
   "novidades": [
-    "O áudio volta a funcionar como na versão 1.0.11: a música extraída no telemóvel toca como antes."
+    "As músicas do YouTube passam a tocar mesmo quando a app não consegue extrair o áudio: a faixa toca no player do YouTube."
   ]
 }

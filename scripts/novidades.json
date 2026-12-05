@@ -46,5 +46,8 @@
   ],
   "17": [
     "O áudio volta a funcionar como na versão 1.0.11: a música extraída no telemóvel toca como antes."
+  ],
+  "18": [
+    "As músicas do YouTube passam a tocar mesmo quando a app não consegue extrair o áudio: a faixa toca no player do YouTube."
   ]
 }
