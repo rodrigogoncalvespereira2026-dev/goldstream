@@ -43,5 +43,8 @@
   "16": [
     "Tocar numa música arranca mais depressa: o áudio é obtido em paralelo, sem ficar parado no 0:00.",
     "O ecrã de abertura deixa de pesar na reprodução."
+  ],
+  "17": [
+    "O áudio volta a funcionar como na versão 1.0.11: a música extraída no telemóvel toca como antes."
   ]
 }
