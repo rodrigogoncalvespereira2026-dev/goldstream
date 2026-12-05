@@ -1,20 +1,21 @@
+import { pipeline } from 'node:stream/promises'
 import { Ytdl } from '@distube/ytdl-core'
 
 /**
  * Áudio das músicas do YouTube servido pela própria API.
  *
  * No telemóvel a extração local (NewPipeExtractor dentro do APK) deixou de devolver
- * áudio: a app ficava no "play" sem som. Aqui a extração é feita no servidor, que
- * devolve o som já pronto — o player nativo do telemóvel só tem de o abrir, como
- * qualquer outro ficheiro de áudio, e continua a tocar com o ecrã bloqueado.
+ * áudio: a app ficava no "play" sem som. Aqui a extração é feita no servidor e o som
+ * segue já pronto — o player nativo do telemóvel só tem de o abrir, como qualquer
+ * outra faixa, e continua a tocar com o ecrã bloqueado.
  */
 
 const yt = new Ytdl()
 
-/** Endereços de áudio já resolvidos. O YouTube expira-os ao fim de umas horas. */
+/** Ficha e formato já resolvidos. O YouTube expira os endereços ao fim de umas horas. */
 const cache = new Map()
 const VALIDADE_MS = 25 * 60_000
-const MAX_CACHE = 200
+const MAX_CACHE = 60
 /** Pedidos do mesmo vídeo ao mesmo tempo esperam pela mesma resolução. */
 const emCurso = new Map()
 
@@ -22,114 +23,123 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/
 
 export const idYoutubeValido = (valor) => VIDEO_ID.test(String(valor || '').trim())
 
-const esquecer = (videoId) => cache.delete(videoId)
-
 /** Prefere m4a ~128 kbps: é o que o ExoPlayer e o <audio> do WebView tocam melhor. */
 const escolherFormato = (formatos) => {
   const audio = (formatos || []).filter((item) => item && item.hasAudio && item.url)
   if (!audio.length) return null
   const mp4 = audio.filter((item) => String(item.mimeType || '').includes('mp4'))
   const lista = [...(mp4.length ? mp4 : audio)]
-  const distancia = (item) => Math.abs(Number(item.audioBitrate) - 128) || 0
-  lista.sort((a, b) => distancia(a) - distancia(b))
+  lista.sort(
+    (a, b) => Math.abs(Number(a.audioBitrate) - 128) - Math.abs(Number(b.audioBitrate) - 128),
+  )
   return lista[0]
 }
 
 async function resolver(videoId) {
-  const guardado = cache.get(videoId)
-  if (guardado && guardado.expiraEm > Date.now()) return guardado
-
   const info = await yt.getInfo(`https://www.youtube.com/watch?v=${videoId}`)
   const formato = escolherFormato(info.formats)
   if (!formato) throw new Error('Sem áudio para esta música.')
-
-  const entrada = {
-    url: formato.url,
-    tipo: formato.mimeType || 'audio/mp4',
-    expiraEm: Date.now() + VALIDADE_MS,
-  }
-  if (cache.size >= MAX_CACHE) cache.clear()
-  cache.set(videoId, entrada)
-  return entrada
+  return { info, formato, expiraEm: Date.now() + VALIDADE_MS }
 }
 
-function obter(videoId) {
+function preparar(videoId) {
   const guardado = cache.get(videoId)
   if (guardado && guardado.expiraEm > Date.now()) return Promise.resolve(guardado)
 
   const pendente = emCurso.get(videoId)
   if (pendente) return pendente
 
-  const pedido = resolver(videoId).finally(() => emCurso.delete(videoId))
+  const pedido = resolver(videoId)
+    .then((entrada) => {
+      if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value)
+      cache.set(videoId, entrada)
+      return entrada
+    })
+    .finally(() => emCurso.delete(videoId))
   emCurso.set(videoId, pedido)
   return pedido
 }
 
+/** Lê `bytes=início-fim` do pedido; sem cabeçalho é a música toda. */
+const lerIntervalo = (cabecalho, total) => {
+  const achado = /^bytes=(\d*)-(\d*)$/.exec(String(cabecalho || '').trim())
+  if (!achado) return null
+  const inicio = achado[1] ? Number(achado[1]) : 0
+  const fim = achado[2] ? Math.min(Number(achado[2]), total - 1) : total - 1
+  if (!Number.isFinite(inicio) || !Number.isFinite(fim) || inicio > fim) return null
+  return { inicio, fim }
+}
+
+const responder = (res, estado, corpo) => {
+  res.writeHead(estado, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+  })
+  res.end(JSON.stringify(corpo))
+}
+
 /**
- * Envia o áudio do vídeo para o cliente, aceitando pedidos parciais (Range) para a
- * barra de progresso poder saltar para o meio da música.
+ * Envia o áudio do vídeo. Aceita pedidos parciais (Range) para a barra de progresso
+ * poder saltar para o meio da música — é o que o player do telemóvel pede primeiro.
  */
 export async function transmitirAudioYouTube(req, res, videoId) {
   if (!idYoutubeValido(videoId)) {
-    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ erro: 'Vídeo inválido.' }))
+    responder(res, 400, { erro: 'Vídeo inválido.' })
     return
   }
 
-  const cabecalhos = req.headers.range ? { range: req.headers.range } : {}
-  let audio = await obter(videoId)
-  let resposta = await fetch(audio.url, { headers: cabecalhos })
+  const { info, formato } = await preparar(videoId)
+  const total = Number(formato.contentLength) || 0
+  const pedido = req.headers.range && total > 0 ? lerIntervalo(req.headers.range, total) : null
 
-  // O endereço expirou (403/410): resolve outra vez e repete uma única vez.
-  if (resposta.status === 403 || resposta.status === 410) {
-    esquecer(videoId)
-    audio = await obter(videoId)
-    resposta = await fetch(audio.url, { headers: cabecalhos })
-  }
-
-  if (!resposta.ok && resposta.status !== 206) {
-    esquecer(videoId)
-    await resposta.body?.cancel?.().catch(() => {})
-    throw new Error(`O YouTube recusou o áudio (${resposta.status}).`)
-  }
-
-  const comprimento = resposta.headers.get('content-length')
-  const intervalo = resposta.headers.get('content-range')
-  res.writeHead(resposta.status, {
-    'Content-Type': audio.tipo,
+  res.writeHead(pedido ? 206 : 200, {
+    'Content-Type': formato.mimeType || 'audio/mp4',
     'Accept-Ranges': 'bytes',
-    ...(comprimento ? { 'Content-Length': comprimento } : {}),
-    ...(intervalo ? { 'Content-Range': intervalo } : {}),
+    ...(total > 0
+      ? pedido
+        ? {
+            'Content-Range': `bytes ${pedido.inicio}-${pedido.fim}/${total}`,
+            'Content-Length': String(pedido.fim - pedido.inicio + 1),
+          }
+        : { 'Content-Length': String(total) }
+      : {}),
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*',
   })
 
-  if (req.method === 'HEAD' || !resposta.body) {
+  if (req.method === 'HEAD') {
     res.end()
     return
   }
 
-  const leitor = resposta.body.getReader()
+  // O leitor da biblioteca volta a resolver o endereço se o YouTube o expirar e
+  // repete o pedido cortado a meio, por isso não é preciso adivinhar aqui.
+  const fluxo = yt.open(info, formato).read(
+    pedido ? { range: { start: pedido.inicio, end: pedido.fim } } : undefined,
+  )
+
+  // Se o YouTube não mandar nada em 25 s, não se deixa o telemóvel à espera.
+  let recebeu = false
+  const guarda = setTimeout(() => {
+    if (!recebeu) fluxo.destroy(new Error('O YouTube demorou a responder.'))
+  }, 25_000)
+  fluxo.once('data', () => {
+    recebeu = true
+    clearTimeout(guarda)
+  })
+  fluxo.once('close', () => clearTimeout(guarda))
+
   try {
-    for (;;) {
-      const { done, value } = await leitor.read()
-      if (done) break
-      // Respeita a pressão do cliente: sem isto o Render acumulava a música toda em memória.
-      if (!res.write(Buffer.from(value))) {
-        await new Promise((continuar) => {
-          const seguir = () => {
-            res.off('drain', seguir)
-            res.off('close', seguir)
-            continuar()
-          }
-          res.once('drain', seguir)
-          // Cliente que desliga a meio não pode deixar este pedido pendurado.
-          res.once('close', seguir)
-        })
-      }
+    // pipeline trata da pressão do cliente e fecha os dois lados se um falhar.
+    await pipeline(fluxo, res)
+  } catch (erro) {
+    // Telemóvel que desliga a meio, ou YouTube que corta: nada a fazer.
+    if (!res.writableEnded) res.destroy()
+    if (!/premature|aborted|closed/i.test(String(erro?.message || ''))) {
+      console.warn(`áudio ${videoId}: ${erro?.message || erro}`)
     }
-  } catch {
-    /* o telemóvel desligou a meio da música */
+  } finally {
+    clearTimeout(guarda)
   }
-  res.end()
 }
