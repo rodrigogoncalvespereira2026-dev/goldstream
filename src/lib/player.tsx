@@ -280,12 +280,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const ytAudioSrc = isYouTube && current ? ytAudio[current.id] : undefined
   /** Faixa do YouTube cujo áudio ainda está a ser resolvido: nenhum motor deve tocar já. */
   const ytAudioPending = Boolean(
-    isYouTube && current && !ytAudioSrc && !ytAudioFailed[current.id],
+    isYouTube && current && !ytAudioSrc && !ytAudioFailed[current.id] && !nativePlatform,
   )
-  // Fora do nativo o som sai do elemento de áudio ou, em último caso, do iframe. No
-  // telemóvel manda o ExoPlayer: o iframe do YouTube não toca dentro da app (ficava
-  // mudo a 0:00 e a música nunca passava à seguinte), por isso nunca é usado lá.
-  const usesIframe = Boolean(isYouTube && !ytAudioSrc && !ytAudioPending && !nativePlatform)
+  // As faixas do YouTube tocam no player do YouTube dentro da app, também no
+  // telemóvel: é a via que toca sempre (a extração de áudio falha em quase todas as
+  // músicas). No telemóvel o ExoPlayer fica para as outras faixas.
+  const usesIframe = Boolean(isYouTube && !ytAudioSrc && !ytAudioPending)
 
   const stateRef = useRef({ order, pos, repeat })
   stateRef.current = { order, pos, repeat }
@@ -1212,6 +1212,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // Faixas do YouTube: resolve o áudio direto para continuarem a tocar fora da app.
   useEffect(() => {
+    // No telemóvel não se tenta extrair: a faixa toca no player do YouTube e uma
+    // extração a meio só faria a música recomeçar do zero.
+    if (nativePlatform) return
     if (current?.provider !== 'youtube' || !current.videoId) return
     const videoId = current.videoId
     const id = current.id

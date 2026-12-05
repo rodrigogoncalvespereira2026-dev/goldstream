@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.16",
-  "codigo": 19,
+  "versao": "1.0.17",
+  "codigo": 20,
   "novidades": [
-    "Esta versão é a 1.0.11 tal como estava: só o número da versão mudou."
+    "As músicas do YouTube tocam pelo player do YouTube dentro da app, já desde o toque."
   ]
 }

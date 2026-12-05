@@ -16,6 +16,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(YouTubeAudioPlugin.class);
         super.onCreate(savedInstanceState);
 
+        // O player do YouTube toca dentro da app (iframe). Sem isto o WebView exige
+        // um toque no próprio vídeo e a música ficava parada em 0:00.
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+        }
+
         // No Android 13+ o cartão de música (notificação do serviço em primeiro plano)
         // só aparece com esta permissão.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
