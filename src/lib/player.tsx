@@ -838,6 +838,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         await dropNativeAsset(nativeLoadedRef.current)
         if (cancelled) return
 
+        // A extração do YouTube demora: o aviso mostra que a app está a trabalhar,
+        // em vez de parecer que o toque não fez nada.
+        if (track.videoId && !ytAudioRef.current[track.id]) {
+          setPlayerNotice({ message: 'A obter o áudio…' })
+        }
         let src = await srcFor(track)
         // A extração do YouTube pode falhar à primeira (rede fria, resposta instável).
         if (!src && track.provider === 'youtube') {
@@ -905,6 +910,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           }).catch(() => {})
         }
         setCurrentTime(0)
+        setPlayerNotice(null)
         logNative('info', `arranque enviado · ${track.title}`)
         // Guarda o player para o voltar a encontrar ao reabrir a app.
         const { order: currentOrder, pos: currentPos } = stateRef.current

@@ -367,24 +367,22 @@ export async function resolveYouTubeAudio(
   if (Capacitor.isNativePlatform()) {
     motivoFalhaAudio = 'o telemóvel não tem o extrator de áudio'
     if (Capacitor.isPluginAvailable('YouTubeAudio')) {
-      // Três tentativas curtas: o extrator às vezes devolve erro e à segunda vai.
-      // O tempo limite evita o caso em que fica pendurado e a música nunca arranca.
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        try {
-          const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 7_000)
-          if (resolved?.url) {
-            audioFailureCache.delete(videoId)
-            audioStreamCache.set(videoId, resolved.url)
-            return resolved.url
-          }
-          motivoFalhaAudio = 'extrator sem endereço de áudio'
-          logNative('error', 'YouTubeAudio.resolve sem endereço de áudio')
-        } catch (error) {
-          // O motivo fica no registo do player e no aviso: é o que diz o que falhou.
-          motivoFalhaAudio = error instanceof Error ? error.message : String(error)
-          logNative('error', `YouTubeAudio.resolve → ${motivoFalhaAudio}`)
+      // Uma tentativa com margem larga: extrair no telemóvel pode levar dezenas de
+      // segundos (o YouTube obriga a correr o script do player). Cortar aos 7 s
+      // matava uma extração que ainda ia a tempo de dar a música.
+      try {
+        const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 45_000)
+        if (resolved?.url) {
+          audioFailureCache.delete(videoId)
+          audioStreamCache.set(videoId, resolved.url)
+          return resolved.url
         }
-        await new Promise((done) => setTimeout(done, 400))
+        motivoFalhaAudio = 'extrator sem endereço de áudio'
+        logNative('error', 'YouTubeAudio.resolve sem endereço de áudio')
+      } catch (error) {
+        // O motivo fica no registo do player e no aviso: é o que diz o que falhou.
+        motivoFalhaAudio = error instanceof Error ? error.message : String(error)
+        logNative('error', `YouTubeAudio.resolve → ${motivoFalhaAudio}`)
       }
     }
 
