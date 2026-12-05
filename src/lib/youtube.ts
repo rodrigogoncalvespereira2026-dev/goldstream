@@ -366,30 +366,43 @@ export async function resolveYouTubeAudio(
   // No telemóvel a extração é local: as APIs públicas deixaram de devolver o áudio.
   if (Capacitor.isNativePlatform()) {
     motivoFalhaAudio = 'o telemóvel não tem o extrator de áudio'
-    if (Capacitor.isPluginAvailable('YouTubeAudio')) {
-      // Uma tentativa com margem larga: extrair no telemóvel pode levar dezenas de
-      // segundos (o YouTube obriga a correr o script do player). Cortar aos 7 s
-      // matava uma extração que ainda ia a tempo de dar a música.
-      try {
-        const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 45_000)
-        if (resolved?.url) {
-          audioFailureCache.delete(videoId)
-          audioStreamCache.set(videoId, resolved.url)
-          return resolved.url
-        }
+    const pelaApi = audioDaApi(videoId)
+
+    /** Extração no próprio telemóvel: dá um endereço direto do YouTube. */
+    const extrair = async (): Promise<string> => {
+      const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 45_000)
+      if (!resolved?.url) {
         motivoFalhaAudio = 'extrator sem endereço de áudio'
         logNative('error', 'YouTubeAudio.resolve sem endereço de áudio')
-      } catch (error) {
-        // O motivo fica no registo do player e no aviso: é o que diz o que falhou.
+        throw new Error(motivoFalhaAudio)
+      }
+      audioStreamCache.set(videoId, resolved.url)
+      return resolved.url
+    }
+
+    if (Capacitor.isPluginAvailable('YouTubeAudio')) {
+      // A extração local pode ficar dezenas de segundos à espera do YouTube. Antes
+      // de arrancar, tocar numa música esperava por ela: era isso que deixava a
+      // música parada no 0:00 ("travada"). Agora corre em paralelo com a API e
+      // toca quem chegar primeiro; se for a API, a extração continua e o endereço
+      // direto fica guardado para a próxima vez.
+      const extraido = extrair()
+      extraido.catch((error: unknown) => {
         motivoFalhaAudio = error instanceof Error ? error.message : String(error)
         logNative('error', `YouTubeAudio.resolve → ${motivoFalhaAudio}`)
+      })
+      const local = await Promise.race([
+        extraido.catch(() => null),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ESPERA_EXTRACAO_MS)),
+      ])
+      if (local) {
+        audioFailureCache.delete(videoId)
+        return local
       }
     }
 
-    // A extração no telemóvel deixou de funcionar: o som vem da API da app, que o
-    // extrai e envia já pronto. O player nativo do sistema toca este endereço como
-    // qualquer faixa, por isso a música continua com o ecrã bloqueado.
-    const pelaApi = audioDaApi(videoId)
+    // O servidor da app extrai e envia a faixa: o player nativo toca este endereço
+    // como qualquer outra música (aceita avançar na barra e segue em segundo plano).
     audioFailureCache.delete(videoId)
     audioStreamCache.set(videoId, pelaApi)
     return pelaApi
@@ -443,6 +456,11 @@ export async function resolveYouTubeAudio(
 }
 
 const PIPED_TIMEOUT_MS = 6000
+/**
+ * Quanto tempo o toque espera pela extração local antes de deixar a API arrancar a
+ * música. Passado isto, a extração continua em segundo plano.
+ */
+const ESPERA_EXTRACAO_MS = 4000
 /** Depois de duas faixas seguidas sem resposta de nenhuma instância, pausa o Piped. */
 const PIPED_PAUSE_MS = 10 * 60_000
 let pipedMisses = 0

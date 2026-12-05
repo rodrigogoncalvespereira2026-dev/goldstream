@@ -33,11 +33,27 @@ function tirarSplash() {
   if (!splash) return
   const sair = () => {
     splash.classList.add('sai')
-    window.setTimeout(() => splash.remove(), 500)
+    window.setTimeout(() => {
+      // Calar e libertar o vídeo antes de o tirar: um <video> removido do DOM
+      // continua a descodificar em segundo plano e deixava a app toda a arrastar
+      // enquanto a música tocava.
+      if (splash instanceof HTMLVideoElement) {
+        try {
+          splash.pause()
+          splash.removeAttribute('src')
+          splash.load()
+        } catch {
+          /* já sem media */
+        }
+      }
+      splash.remove()
+    }, 500)
   }
-  // O splash é o vídeo da marca (repetido): sai quando a app desenha. Se o
-  // vídeo falhar, o poster fica só um instante e a app aparece.
   if (splash instanceof HTMLVideoElement) {
+    // O splash só corre com a app à vista.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') splash.pause()
+    })
     if (splash.error) {
       window.setTimeout(sair, 800)
       return
