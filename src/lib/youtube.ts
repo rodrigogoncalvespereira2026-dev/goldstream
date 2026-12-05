@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import { API_URL } from './api'
 import { registerTracks, type Track } from './catalog'
 import { isWebView } from './platform'
 
@@ -331,6 +332,13 @@ type YouTubeAudioPlugin = {
 const YouTubeAudio = registerPlugin<YouTubeAudioPlugin>('YouTubeAudio')
 
 /**
+ * Áudio servido pela API da app. O servidor extrai a faixa e envia o som, por isso
+ * este endereço toca no player nativo do telemóvel e no <audio> do navegador.
+ */
+export const audioDaApi = (videoId: string): string =>
+  `${API_URL}/api/youtube/audio?v=${encodeURIComponent(videoId)}`
+
+/**
  * Devolve um URL de áudio progressivo do vídeo. Com ele a faixa toca no player nativo do
  * sistema, que continua com o ecrã bloqueado — o iframe do YouTube pausa quando a app sai
  * de primeiro plano.
@@ -346,26 +354,33 @@ export async function resolveYouTubeAudio(
   if (failedAt && Date.now() - failedAt < 90_000) return null
 
   // No telemóvel a extração é local: as APIs públicas deixaram de devolver o áudio.
-  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('YouTubeAudio')) {
-    // Duas tentativas: a primeira pode apanhar uma resposta instável do YouTube.
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+  if (Capacitor.isNativePlatform()) {
+    if (Capacitor.isPluginAvailable('YouTubeAudio')) {
+      // Uma única tentativa e com tempo limite: o extrator já ficou pendurado sem
+      // responder e a música nunca arrancava. O que ele não der em 9 s vem da API.
       try {
-        const resolved = await YouTubeAudio.resolve({ videoId })
+        const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 9_000)
         if (resolved?.url) {
           audioFailureCache.delete(videoId)
           audioStreamCache.set(videoId, resolved.url)
           return resolved.url
         }
       } catch {
-        /* nova tentativa, depois as instâncias públicas */
+        /* segue para o áudio servido pela API */
       }
-      if (attempt === 0) await new Promise((done) => setTimeout(done, 600))
     }
+
+    // A extração no telemóvel deixou de funcionar: o som vem da API da app, que o
+    // extrai e envia já pronto. O player nativo do sistema toca este endereço como
+    // qualquer faixa, por isso a música continua com o ecrã bloqueado.
+    const pelaApi = audioDaApi(videoId)
+    audioFailureCache.delete(videoId)
+    audioStreamCache.set(videoId, pelaApi)
+    return pelaApi
   }
 
-  // Dentro do APK também se tenta a extração das instâncias públicas: sem o plugin
-  // nativo de áudio do YouTube, desistir aqui deixava todas as faixas do YouTube
-  // mudas (a app dizia "Não consegui tocar estas músicas").
+  // No navegador também se tenta a extração das instâncias públicas: desistir aqui
+  // deixava todas as faixas do YouTube mudas ("Não consegui tocar estas músicas").
 
   // Todas as instâncias ao mesmo tempo e com tempo limite: antes eram pedidas uma
   // a uma e sem limite, e uma instância pendurada deixava a música dezenas de

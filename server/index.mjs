@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { MongoClient } from 'mongodb'
+import { transmitirAudioYouTube } from './youtubeAudio.mjs'
 
 const URI = process.env.MONGODB_URI
 if (!URI) {
@@ -660,6 +661,12 @@ const servidor = createServer(async (req, res) => {
         totalSegundos,
         contas: contasPublicas,
       })
+      return
+    }
+
+    // Áudio das músicas do YouTube: o servidor extrai e envia o som já pronto.
+    if ((req.method === 'GET' || req.method === 'HEAD') && rota === '/api/youtube/audio') {
+      await transmitirAudioYouTube(req, res, url.searchParams.get('v'))
       return
     }
 
