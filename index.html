@@ -20,8 +20,50 @@
       rel="stylesheet"
     />
     <title>goldenstream — música para tudo</title>
+    <!-- Ecrã de abertura: estilos aqui dentro para valer antes do CSS e do JS.
+         Sai com a classe .sai assim que a app desenha (src/main.tsx). -->
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #0b0b0d;
+        opacity: 1;
+        transition: opacity 0.45s ease;
+      }
+      #splash img {
+        width: 112px;
+        height: 112px;
+        border-radius: 26px;
+        object-fit: cover;
+      }
+      #splash .splash-nome {
+        color: #f4f4f5;
+        font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      #splash.sai {
+        opacity: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash {
+          transition: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="goldenstream a abrir">
+      <img src="/logo.png" alt="" width="112" height="112" />
+      <span class="splash-nome">goldenstream</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

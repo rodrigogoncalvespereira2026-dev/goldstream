@@ -28,12 +28,21 @@ const encontrado = document.getElementById('root')
 if (!encontrado) throw new Error('Elemento #root não encontrado')
 const container: HTMLElement = encontrado
 
+function tirarSplash() {
+  const splash = document.getElementById('splash')
+  if (!splash) return
+  splash.classList.add('sai')
+  window.setTimeout(() => splash.remove(), 500)
+}
+
 function arrancar() {
   createRoot(container).render(
     <StrictMode>
       <App />
     </StrictMode>,
   )
+  // O ecrã de abertura (index.html) fica até a app desenhar o primeiro ecrã.
+  tirarSplash()
 }
 
 // Dentro do APK, a versão instalada vem do plugin nativo: pedir cedo, para as

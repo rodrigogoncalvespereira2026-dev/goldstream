@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.11",
-  "codigo": 14,
+  "versao": "1.0.12",
+  "codigo": 15,
   "novidades": [
-    "Sempre que houver versão nova, a app pergunta no ecrã com o botão Atualizar."
+    "Ecrã de abertura com o logótipo e o nome da app, sobre fundo preto."
   ]
 }

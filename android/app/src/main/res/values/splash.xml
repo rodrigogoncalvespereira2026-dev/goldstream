@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fundo do ecrã de abertura: o mesmo preto da app, para não haver flash branco. -->
+    <color name="splash_bg">#0B0B0D</color>
+</resources>
