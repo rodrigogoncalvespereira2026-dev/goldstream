@@ -1,13 +1,4 @@
 {
-  "15": [
-    "Ecrã de abertura com o logótipo e o nome da app, sobre fundo preto."
-  ],
-  "14": [
-    "Sempre que houver versão nova, a app pergunta no ecrã com o botão Atualizar."
-  ],
-  "13": [
-    "A app fica sempre na vertical, sem rodar para a horizontal."
-  ],
   "2": [
     "Primeira versão publicada no telemóvel.",
     "Registo do player nas Definições, para diagnosticar a reprodução."
@@ -39,5 +30,18 @@
   ],
   "12": [
     "As músicas do YouTube voltam a tocar na app, com o áudio extraído no telemóvel e reprodução em segundo plano."
+  ],
+  "13": [
+    "A app fica sempre na vertical, sem rodar para a horizontal."
+  ],
+  "14": [
+    "Sempre que houver versão nova, a app pergunta no ecrã com o botão Atualizar."
+  ],
+  "15": [
+    "Ecrã de abertura com o logótipo e o nome da app, sobre fundo preto."
+  ],
+  "16": [
+    "Tocar numa música arranca mais depressa: o áudio é obtido em paralelo, sem ficar parado no 0:00.",
+    "O ecrã de abertura deixa de pesar na reprodução."
   ]
 }
