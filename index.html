@@ -20,36 +20,24 @@
       rel="stylesheet"
     />
     <title>goldenstream — música para tudo</title>
-    <!-- Logótipo do splash em 336 px (não os 1024 do logo.png): 33 KB em vez de 837 KB. -->
+    <!-- Imagem de recurso do splash: aparece enquanto o vídeo carrega (33 KB). -->
     <link rel="preload" as="image" href="/splash-logo.jpg" />
-    <!-- Ecrã de abertura: estilos aqui dentro para valer antes do CSS e do JS.
-         Sai com a classe .sai assim que a app desenha (src/main.tsx). -->
+    <!-- Ecrã de abertura: o vídeo da marca (public/splash.mp4, 190 KB, 1,6 s).
+         Estilos aqui dentro para valer antes do CSS e do JS; a classe .sai
+         chega quando a app desenha o primeiro ecrã (src/main.tsx). -->
     <style>
       #splash {
         position: fixed;
         inset: 0;
         z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        background: #0b0b0d;
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #000;
+        object-fit: contain;
         opacity: 1;
         transition: opacity 0.45s ease;
-      }
-      #splash img {
-        width: 112px;
-        height: 112px;
-        border-radius: 26px;
-        object-fit: cover;
-      }
-      #splash .splash-nome {
-        color: #f4f4f5;
-        font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+        pointer-events: none;
       }
       #splash.sai {
         opacity: 0;
@@ -62,10 +50,17 @@
     </style>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="goldenstream a abrir">
-      <img src="/splash-logo.jpg" alt="" width="112" height="112" />
-      <span class="splash-nome">goldenstream</span>
-    </div>
+    <video
+      id="splash"
+      src="/splash.mp4"
+      poster="/splash-logo.jpg"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-label="goldenstream a abrir"
+    ></video>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

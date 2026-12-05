@@ -31,8 +31,20 @@ const container: HTMLElement = encontrado
 function tirarSplash() {
   const splash = document.getElementById('splash')
   if (!splash) return
-  splash.classList.add('sai')
-  window.setTimeout(() => splash.remove(), 500)
+  const sair = () => {
+    splash.classList.add('sai')
+    window.setTimeout(() => splash.remove(), 500)
+  }
+  // O splash é o vídeo da marca (repetido): sai quando a app desenha. Se o
+  // vídeo falhar, o poster fica só um instante e a app aparece.
+  if (splash instanceof HTMLVideoElement) {
+    if (splash.error) {
+      window.setTimeout(sair, 800)
+      return
+    }
+    void splash.play().catch(() => window.setTimeout(sair, 800))
+  }
+  sair()
 }
 
 function arrancar() {
