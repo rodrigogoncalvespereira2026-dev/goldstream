@@ -8,10 +8,10 @@ import type { Navigate } from '../lib/nav'
 
 /** Cartões de descoberta: cada um abre a busca já com o tema escolhido. */
 const THEMES = [
-  { name: 'Tokusatsu', query: 'tokusatsu opening themes', color: '#9f1239' },
+  { name: 'Música clássica', query: 'clássicos da música clássica', color: '#1d4ed8' },
   { name: 'Temas de genérico', query: 'temas de genéricos de séries', color: '#4338ca' },
   { name: 'Anime', query: 'anime openings', color: '#c2410c' },
-  { name: 'Power Rangers', query: 'power rangers theme song', color: '#b91c1c' },
+  { name: 'Hip-hop tuga', query: 'hip hop português', color: '#4d7c0f' },
   { name: 'Pimba', query: 'pimba mix', color: '#a16207' },
   { name: 'Fado', query: 'fado clássico', color: '#6d28d9' },
   { name: 'Rock português', query: 'rock português anos 80', color: '#0f766e' },
