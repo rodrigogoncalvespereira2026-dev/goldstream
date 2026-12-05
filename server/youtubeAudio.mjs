@@ -111,10 +111,12 @@ export async function transmitirAudioYouTube(req, res, videoId) {
   let info
   let formato
   try {
+    // O YouTube trata mal os endereços do Render (~4 em 5 músicas não respondem),
+    // por isso o prazo é curto: falhar depressa deixa a app tentar outra música.
     const pronto = await comPrazo(
       preparar(videoId),
-      20_000,
-      'O YouTube não respondeu ao pedido desta música.',
+      8_000,
+      'O YouTube não respondeu a esta música a partir do servidor.',
     )
     info = pronto.info
     formato = pronto.formato
@@ -152,7 +154,7 @@ export async function transmitirAudioYouTube(req, res, videoId) {
   try {
     primeiro = await comPrazo(
       leitor.next(),
-      25_000,
+      8_000,
       'O YouTube não começou a enviar o áudio desta música.',
     )
   } catch (erro) {

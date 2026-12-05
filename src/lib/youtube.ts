@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { API_URL } from './api'
 import { registerTracks, type Track } from './catalog'
+import { logNative } from './nativeLog'
 import { isWebView } from './platform'
 
 const API = 'https://www.googleapis.com/youtube/v3'
@@ -356,17 +357,25 @@ export async function resolveYouTubeAudio(
   // No telemóvel a extração é local: as APIs públicas deixaram de devolver o áudio.
   if (Capacitor.isNativePlatform()) {
     if (Capacitor.isPluginAvailable('YouTubeAudio')) {
-      // Uma única tentativa e com tempo limite: o extrator já ficou pendurado sem
-      // responder e a música nunca arrancava. O que ele não der em 9 s vem da API.
-      try {
-        const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 9_000)
-        if (resolved?.url) {
-          audioFailureCache.delete(videoId)
-          audioStreamCache.set(videoId, resolved.url)
-          return resolved.url
+      // Três tentativas curtas: o extrator às vezes devolve erro e à segunda vai.
+      // O tempo limite evita o caso em que fica pendurado e a música nunca arranca.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const resolved = await withTimeout(YouTubeAudio.resolve({ videoId }), 7_000)
+          if (resolved?.url) {
+            audioFailureCache.delete(videoId)
+            audioStreamCache.set(videoId, resolved.url)
+            return resolved.url
+          }
+          logNative('error', 'YouTubeAudio.resolve sem endereço de áudio')
+        } catch (error) {
+          // O motivo fica no registo do player: é o que diz o que falhou no telemóvel.
+          logNative(
+            'error',
+            `YouTubeAudio.resolve → ${error instanceof Error ? error.message : String(error)}`,
+          )
         }
-      } catch {
-        /* segue para o áudio servido pela API */
+        await new Promise((done) => setTimeout(done, 400))
       }
     }
 
