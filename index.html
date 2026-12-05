@@ -20,6 +20,8 @@
       rel="stylesheet"
     />
     <title>goldenstream — música para tudo</title>
+    <!-- Logótipo do splash em 336 px (não os 1024 do logo.png): 33 KB em vez de 837 KB. -->
+    <link rel="preload" as="image" href="/splash-logo.jpg" />
     <!-- Ecrã de abertura: estilos aqui dentro para valer antes do CSS e do JS.
          Sai com a classe .sai assim que a app desenha (src/main.tsx). -->
     <style>
@@ -61,7 +63,7 @@
   </head>
   <body>
     <div id="splash" role="status" aria-label="goldenstream a abrir">
-      <img src="/logo.png" alt="" width="112" height="112" />
+      <img src="/splash-logo.jpg" alt="" width="112" height="112" />
       <span class="splash-nome">goldenstream</span>
     </div>
     <div id="root"></div>
