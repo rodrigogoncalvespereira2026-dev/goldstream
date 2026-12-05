@@ -9,3 +9,6 @@ dist
 # cópias locais do APK (o site serve public/goldenstream.apk)
 /goldenstream.apk
 /share/goldenstream.apk
+
+# chave de assinatura local (nunca versionar)
+release.keystore

@@ -76,9 +76,9 @@ android {
     defaultConfig {
         minSdk = 26
         targetSdk = 36
-        applicationId "co.median.android.abdmyxd"
-        versionCode 9
-        versionName "1.0.6"
+        applicationId "co.median.android.abddozo"
+        versionCode 13
+        versionName "1.0.10"
         vectorDrawables.useSupportLibrary = true
 
         manifestPlaceholders = [manifestApplicationId: "${applicationId}",
