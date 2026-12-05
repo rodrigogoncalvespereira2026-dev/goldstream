@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.10",
-  "codigo": 13,
+  "versao": "1.0.11",
+  "codigo": 14,
   "novidades": [
-    "A app fica sempre na vertical, sem rodar para a horizontal."
+    "Sempre que houver versão nova, a app pergunta no ecrã com o botão Atualizar."
   ]
 }
