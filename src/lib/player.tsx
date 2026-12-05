@@ -16,6 +16,7 @@ import {
   forgetYouTubeAudioFailure,
   getYT,
   loadYouTubeApi,
+  motivoFalhaYouTube,
   resolveYouTubeAudio,
   type YTPlayer,
 } from './youtube'
@@ -851,14 +852,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           failedTracksRef.current.add(track.id)
           const { order: list, pos: index } = stateRef.current
           const remaining = list.slice(index + 1).find((id) => !failedTracksRef.current.has(id))
+          // O motivo vai dentro do aviso: um print do ecrã já explica a falha.
+          const motivo = motivoFalhaYouTube()
+          const detalhe = motivo ? ` (${motivo})` : ''
           if (remaining) {
             setPlayerNotice({
-              message: `Não consegui tocar “${track.title}”. A passar à seguinte…`,
+              message: `Não consegui tocar “${track.title}”${detalhe}. A passar à seguinte…`,
             })
             setIntent(true)
             setPos(list.indexOf(remaining))
           } else {
-            setPlayerNotice({ message: 'Não consegui tocar estas músicas. Tente outra pesquisa.' })
+            setPlayerNotice({
+              message: `Não consegui tocar estas músicas${detalhe}. Tente outra pesquisa.`,
+            })
             setIntent(false)
           }
           return
@@ -1600,7 +1606,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             if (!(await stalled())) return
             failedTracksRef.current.add(trackId)
             setPlayerNotice({
-              message: `Não consegui tocar “${current.title}”. A passar à seguinte…`,
+              message: `Não consegui tocar “${current.title}”${
+                motivoFalhaYouTube() ? ` (${motivoFalhaYouTube()})` : ''
+              }. A passar à seguinte…`,
             })
             endedRef.current()
           })()

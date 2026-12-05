@@ -333,6 +333,15 @@ type YouTubeAudioPlugin = {
 const YouTubeAudio = registerPlugin<YouTubeAudioPlugin>('YouTubeAudio')
 
 /**
+ * Último motivo de falha ao obter o áudio. Aparece no aviso da app, por isso um
+ * simples print do erro já diz se o YouTube recusou, se houve tempo esgotado ou
+ * se não veio nenhum endereço — sem ser preciso abrir o registo.
+ */
+let motivoFalhaAudio = ''
+
+export const motivoFalhaYouTube = (): string => motivoFalhaAudio
+
+/**
  * Áudio servido pela API da app. O servidor extrai a faixa e envia o som, por isso
  * este endereço toca no player nativo do telemóvel e no <audio> do navegador.
  */
@@ -356,6 +365,7 @@ export async function resolveYouTubeAudio(
 
   // No telemóvel a extração é local: as APIs públicas deixaram de devolver o áudio.
   if (Capacitor.isNativePlatform()) {
+    motivoFalhaAudio = 'o telemóvel não tem o extrator de áudio'
     if (Capacitor.isPluginAvailable('YouTubeAudio')) {
       // Três tentativas curtas: o extrator às vezes devolve erro e à segunda vai.
       // O tempo limite evita o caso em que fica pendurado e a música nunca arranca.
@@ -367,13 +377,12 @@ export async function resolveYouTubeAudio(
             audioStreamCache.set(videoId, resolved.url)
             return resolved.url
           }
+          motivoFalhaAudio = 'extrator sem endereço de áudio'
           logNative('error', 'YouTubeAudio.resolve sem endereço de áudio')
         } catch (error) {
-          // O motivo fica no registo do player: é o que diz o que falhou no telemóvel.
-          logNative(
-            'error',
-            `YouTubeAudio.resolve → ${error instanceof Error ? error.message : String(error)}`,
-          )
+          // O motivo fica no registo do player e no aviso: é o que diz o que falhou.
+          motivoFalhaAudio = error instanceof Error ? error.message : String(error)
+          logNative('error', `YouTubeAudio.resolve → ${motivoFalhaAudio}`)
         }
         await new Promise((done) => setTimeout(done, 400))
       }
