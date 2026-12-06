@@ -1492,13 +1492,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const step = useCallback(
     (direction: 1 | -1, auto = false) => {
-      const { order: list, pos: index, repeat: mode } = stateRef.current
+      const { order: list, pos: index } = stateRef.current
       if (!list.length) return
       let nextIndex = index + direction
       if (nextIndex >= list.length) {
-        if (auto && mode === 'off') {
-          setIntent(false)
-          return
+        // A música nunca acaba em silêncio. Numa fila de uma só música (tocar um
+        // resultado da busca, por exemplo) continua com o catálogo; nas outras
+        // volta ao início da fila.
+        if (list.length <= 1) {
+          const extra = TRACKS.slice(0, 10)
+            .map((track) => track.id)
+            .filter((id) => !list.includes(id))
+          if (extra.length) {
+            setOrder([...list, ...extra])
+            setPos(list.length)
+            if (auto) setIntent(true)
+            addRecent(extra[0])
+            return
+          }
         }
         nextIndex = 0
       }
