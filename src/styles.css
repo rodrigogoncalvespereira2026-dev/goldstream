@@ -4027,19 +4027,20 @@ img {
 }
 
 .profile-photo-acoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-width: 0;
 }
 
-/* Botões da foto: retângulo arredondado e largura igual, em vez de pílula larga */
+/* Botões da foto: retângulo arredondado e mesma largura, em vez de pílula larga */
 .profile-photo-acoes .profile-button {
-  flex: 1 1 0;
+  width: 100%;
   min-width: 0;
-  height: 42px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 12px;
   gap: 8px;
   border-radius: 12px;
   font-size: 13.5px;
@@ -4051,9 +4052,9 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-@media (max-width: 340px) {
-  .profile-photo-acoes .profile-button {
-    flex: 1 1 100%;
+@media (max-width: 330px) {
+  .profile-photo-acoes {
+    grid-template-columns: 1fr;
   }
 }
 
