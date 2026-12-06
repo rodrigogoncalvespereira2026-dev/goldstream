@@ -2,6 +2,7 @@ package pt.goldstream.sonora;
 
 import android.content.Intent;
 import android.os.Build;
+import android.webkit.WebView;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -24,6 +25,16 @@ public class PlaybackKeepAlivePlugin extends Plugin {
         return new Intent(getContext(), PlaybackService.class);
     }
 
+    /**
+     * Dá ao serviço a página da app: é por ela que o serviço pergunta, a cada
+     * segundo, se a faixa acabou — mesmo com a app em segundo plano.
+     */
+    private void entregarPagina() {
+        if (getBridge() == null) return;
+        WebView pagina = getBridge().getWebView();
+        if (pagina != null) PlaybackService.ligarVista(pagina);
+    }
+
     private void arrancarServico() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getContext().startForegroundService(servico());
@@ -36,6 +47,7 @@ public class PlaybackKeepAlivePlugin extends Plugin {
     public void start(PluginCall call) {
         try {
             PlaybackService.ouvinte = this::devolverAcao;
+            entregarPagina();
             arrancarServico();
             call.resolve();
         } catch (Exception falha) {
@@ -47,6 +59,7 @@ public class PlaybackKeepAlivePlugin extends Plugin {
     public void atualizar(PluginCall call) {
         try {
             PlaybackService.ouvinte = this::devolverAcao;
+            entregarPagina();
             arrancarServico();
             String titulo = call.getString("title", "");
             String artista = call.getString("artist", "");
@@ -73,6 +86,12 @@ public class PlaybackKeepAlivePlugin extends Plugin {
         } catch (Exception falha) {
             call.reject("Não consegui parar o serviço de reprodução", falha);
         }
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (getBridge() != null) PlaybackService.soltarVista(getBridge().getWebView());
+        super.handleOnDestroy();
     }
 
     private void devolverAcao(String nome) {

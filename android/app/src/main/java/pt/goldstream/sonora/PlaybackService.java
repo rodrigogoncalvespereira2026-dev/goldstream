@@ -12,7 +12,10 @@ import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.webkit.WebView;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -39,6 +42,21 @@ public class PlaybackService extends Service {
     private static volatile PlaybackService instancia;
     static volatile Ouvinte ouvinte;
 
+    /**
+     * Página da app. Fora do primeiro plano o Android estrangula o JavaScript e
+     * o fim da faixa podia não chegar à app: o serviço acorda-a com um pulso.
+     */
+    private static volatile WebView vista;
+    private static final long PULSO_MS = 1200;
+
+    static void ligarVista(WebView nova) {
+        vista = nova;
+    }
+
+    static void soltarVista(WebView velha) {
+        if (vista == velha) vista = null;
+    }
+
     private MediaSession sessao;
     private String titulo = "";
     private String artista = "";
@@ -47,6 +65,34 @@ public class PlaybackService extends Service {
     private boolean aTocar = false;
     private long posicao = 0;
     private long duracao = 0;
+    private Handler relogio;
+
+    /**
+     * Pergunta à página se a faixa acabou. `evaluateJavascript` executa mesmo com
+     * a página em segundo plano (os temporizadores é que são travados), por isso
+     * é isto que faz a música passar à seguinte com a app fechada.
+     */
+    private final Runnable pulso = new Runnable() {
+        @Override
+        public void run() {
+            WebView pagina = vista;
+            if (pagina != null) {
+                try {
+                    pagina.post(() -> {
+                        try {
+                            pagina.evaluateJavascript("window.__gsPulso&&window.__gsPulso()", null);
+                        } catch (Exception ignorada) {
+                            // Página ainda a carregar ou já destruída.
+                        }
+                    });
+                } catch (Exception ignorada) {
+                    // WebView indisponível.
+                }
+            }
+            Handler destino = relogio;
+            if (destino != null) destino.postDelayed(this, PULSO_MS);
+        }
+    };
 
     public static PlaybackService obter() {
         return instancia;
@@ -92,6 +138,9 @@ public class PlaybackService extends Service {
         });
         sessao.setActive(true);
         publicar();
+
+        relogio = new Handler(Looper.getMainLooper());
+        relogio.postDelayed(pulso, PULSO_MS);
     }
 
     @Override
@@ -102,6 +151,10 @@ public class PlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        if (relogio != null) {
+            relogio.removeCallbacksAndMessages(null);
+            relogio = null;
+        }
         if (sessao != null) {
             sessao.setActive(false);
             sessao.release();

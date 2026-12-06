@@ -1336,10 +1336,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', aoMudar)
   }, [nativePlatform])
 
-  // Faixa nova sem áudio direto pronto: volta ao player embutido até haver.
+  // Faixa nova sem áudio direto pronto: volta ao player embutido até haver — mas
+  // só com a app à vista. Fora dela o embutido cala-se e a música ficava parada
+  // no fim; em segundo plano espera-se pelo áudio direto da faixa nova.
   useEffect(() => {
     if (!audioDoYoutube || !isYouTube) return
-    if (!ytAudioSrc) setAudioDoYoutube(false)
+    const voltarAoEmbutido = () => {
+      if (ytAudioSrc) return
+      if (document.visibilityState === 'hidden') return
+      setAudioDoYoutube(false)
+    }
+    voltarAoEmbutido()
+    document.addEventListener('visibilitychange', voltarAoEmbutido)
+    return () => document.removeEventListener('visibilitychange', voltarAoEmbutido)
   }, [audioDoYoutube, isYouTube, ytAudioSrc])
 
   // Faixas do YouTube: resolve o áudio direto para continuarem a tocar fora da app.
@@ -1559,7 +1568,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const seek = useCallback((seconds: number) => {
     // Um arrasto é um salto: o fundo Batida volta a entrar em fase com o novo tempo.
     marcarSalto()
-    if (!usesIframeRef.current && Capacitor.isNativePlatform()) {
+    if (!usesIframeRef.current && Capacitor.isNativePlatform() && !motorWebRef.current) {
       // Nunca deixar o arrasto chegar ao fim da faixa: era isso que fazia o
       // ExoPlayer concluir e saltar para a seguinte sem o utilizador pedir.
       const limit = nativeDurationRef.current
@@ -1816,7 +1825,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const handleEnded = useCallback(() => {
     const { repeat: mode } = stateRef.current
     if (mode === 'one') {
-      if (!usesIframeRef.current && Capacitor.isNativePlatform()) {
+      // Só com o motor nativo ligado: o leitor do APK é o <audio> da WebView.
+      if (!usesIframeRef.current && Capacitor.isNativePlatform() && !motorWebRef.current) {
         const assetId = nativeLoadedRef.current
         if (assetId) {
           setCurrentTime(0)
@@ -1850,6 +1860,58 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     endedRef.current = handleEnded
   }, [handleEnded])
+
+  /**
+   * Fora da app o Android estrangula a página: o aviso de fim de faixa pode não
+   * chegar ao JavaScript e a música ficava parada no fim. O serviço nativo chama
+   * esta função de segundo a segundo (`evaluateJavascript` corre mesmo com a
+   * página em segundo plano) e é aqui que se passa à faixa seguinte.
+   */
+  const avancarNoFimRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 })
+  const empurroesRef = useRef<{ id: string | null; n: number }>({ id: null, n: 0 })
+  const pulso = useCallback(() => {
+    const audio = audioRef.current
+    if (audio && audio.getAttribute('src') && !usesIframeRef.current) {
+      if (!intentRef.current.play) return
+      const total = Number.isFinite(audio.duration) ? audio.duration : 0
+      const noFim = audio.ended || (total > 0 && audio.currentTime >= total - 0.35)
+      if (noFim) {
+        // Uma faixa só avança uma vez: os pulsos seguintes não podem saltar duas.
+        const guarda = avancarNoFimRef.current
+        if (guarda.id === loadedIdRef.current && Date.now() - guarda.at < 5000) return
+        avancarNoFimRef.current = { id: loadedIdRef.current, at: Date.now() }
+        logNative('info', 'pulso · fim da faixa, a passar à seguinte')
+        endedRef.current()
+        return
+      }
+      if (!audio.paused) return
+      // Parada sem o utilizador pedir: o WebView adormeceu. Empurra-se o play
+      // algumas vezes por faixa (nunca contra uma pausa pedida).
+      if (empurroesRef.current.id !== loadedIdRef.current) {
+        empurroesRef.current = { id: loadedIdRef.current, n: 0 }
+      }
+      if (empurroesRef.current.n < 5) {
+        empurroesRef.current.n += 1
+        void audio.play().catch(() => {})
+      }
+      return
+    }
+    // YouTube no player embutido com a app fora: passa para o leitor da app, que
+    // é o único que continua com o ecrã bloqueado.
+    if (document.visibilityState !== 'hidden' || !usesIframeRef.current) return
+    const faixa = currentRef.current
+    if (!faixa?.videoId || !ytAudioRef.current[faixa.id]) return
+    retomarRef.current = currentTimeRef.current
+    setAudioDoYoutube(true)
+  }, [])
+
+  useEffect(() => {
+    const alvo = window as unknown as { __gsPulso?: () => void }
+    alvo.__gsPulso = pulso
+    return () => {
+      if (alvo.__gsPulso === pulso) delete alvo.__gsPulso
+    }
+  }, [pulso])
 
 
   // Estatísticas: soma os segundos realmente a tocar e conta a reprodução

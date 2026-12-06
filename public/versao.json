@@ -1,7 +1,8 @@
 {
-  "versao": "1.0.22",
-  "codigo": 25,
+  "versao": "1.0.23",
+  "codigo": 26,
   "novidades": [
-    "O cartão do ecrã bloqueado mostra a música, o artista e a capa, com os botões a funcionar."
+    "Fora da app a música já passa sozinha para a faixa seguinte quando acaba.",
+    "As músicas do YouTube não voltam ao player embutido quando sais da app."
   ]
 }
