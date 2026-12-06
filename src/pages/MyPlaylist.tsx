@@ -40,7 +40,8 @@ export function MyPlaylist({ id, navigate }: { id: string; navigate: Navigate })
     .map((trackId) => getTrack(trackId))
     .filter((track): track is NonNullable<ReturnType<typeof getTrack>> => Boolean(track))
   const total = playlist.trackIds.reduce((sum, trackId) => sum + (durations[trackId] ?? 0), 0)
-  const cover = tracks[0]?.cover
+  // A imagem escolhida manda; sem ela fica a capa da primeira música.
+  const cover = playlist.cover ?? tracks[0]?.cover
 
   return (
     <div>

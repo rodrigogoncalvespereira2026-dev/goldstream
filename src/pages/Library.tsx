@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ALBUMS, PLAYLISTS } from '../lib/catalog'
-import { HeartIcon, MusicNoteIcon, PlayIcon, TrashIcon } from '../components/Icons'
+import { HeartIcon, MusicNoteIcon, MoreIcon, PlayIcon } from '../components/Icons'
 import { BotaoCriarPlaylist } from '../components/criar-playlist'
-import { createPlaylist, deletePlaylist, useUserPlaylists } from '../lib/userPlaylists'
+import {
+  createPlaylist,
+  deletePlaylist,
+  renamePlaylist,
+  setPlaylistCover,
+  useUserPlaylists,
+} from '../lib/userPlaylists'
 import { useHidden } from '../lib/hidden'
 import { cx, plural } from '../lib/format'
 import { usePlayer } from '../lib/player'
+import { photoFromFile } from '../lib/profile'
 import { fecharTeclado } from '../lib/teclado'
 import type { Navigate } from '../lib/nav'
 
@@ -18,6 +25,12 @@ export function Library({ navigate }: { navigate: Navigate }) {
   /** Playlist a pedir confirmação para apagar (a confirmação é nossa, o
    *  window.confirm não abre no WebView do APK). */
   const [deleting, setDeleting] = useState<string | null>(null)
+  /** Item cujo menu de três pontos está aberto. */
+  const [menu, setMenu] = useState<string | null>(null)
+  /** Playlist a ser renomeada, com o nome que está a ser escrito. */
+  const [renomear, setRenomear] = useState<{ id: string; nome: string } | null>(null)
+  const fotoRef = useRef<HTMLInputElement | null>(null)
+  const fotoAlvoRef = useRef<string | null>(null)
   const [hidden, hide, unhideAll] = useHidden()
   const catalogPlaylists = PLAYLISTS.filter((playlist) => !hidden.includes(playlist.id))
   const catalogAlbums = ALBUMS.filter((album) => !hidden.includes(album.id))
@@ -25,9 +38,43 @@ export function Library({ navigate }: { navigate: Navigate }) {
   const showPlaylists = filter !== 'albums'
   const showAlbums = filter !== 'playlists'
 
+  /** Abre o seletor de imagens do telemóvel para a playlist indicada. */
+  const escolherImagem = (id: string) => {
+    fotoAlvoRef.current = id
+    fotoRef.current?.click()
+  }
+
+  /** Abre/fecha o menu de um item. */
+  const alternarMenu = (id: string) => setMenu((atual) => (atual === id ? null : id))
+
+  const lixoParaApagar = (id: string) => {
+    setMenu(null)
+    setDeleting(id)
+  }
+
   return (
     <div>
       <h1 className="page-title">Sua biblioteca</h1>
+
+      {/* Uma só escolha de ficheiro para todas as playlists; o id vem da referência. */}
+      <input
+        ref={fotoRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          const id = fotoAlvoRef.current
+          event.target.value = ''
+          fotoAlvoRef.current = null
+          if (!file || !id) return
+          void photoFromFile(file)
+            .then((capa) => setPlaylistCover(id, capa))
+            .catch(() => {
+              // Imagem que não abriu: fica a capa que já tinha.
+            })
+        }}
+      />
 
       <div className="chips" role="group" aria-label="Filtrar biblioteca">
         {(
@@ -107,7 +154,7 @@ export function Library({ navigate }: { navigate: Navigate }) {
             {mine.map((playlist) => (
               <div
                 key={playlist.id}
-                className="library-row"
+                className={cx('library-row', menu === playlist.id && 'is-menu-open')}
                 role="button"
                 tabIndex={0}
                 onClick={() => navigate({ type: 'mine', id: playlist.id })}
@@ -115,9 +162,13 @@ export function Library({ navigate }: { navigate: Navigate }) {
                   if (event.key === 'Enter') navigate({ type: 'mine', id: playlist.id })
                 }}
               >
-                <span className="library-row-thumb mine-thumb-lg">
-                  <MusicNoteIcon size={20} />
-                </span>
+                {playlist.cover ? (
+                  <img src={playlist.cover} alt="" loading="lazy" />
+                ) : (
+                  <span className="library-row-thumb mine-thumb-lg">
+                    <MusicNoteIcon size={20} />
+                  </span>
+                )}
                 <span className="library-row-text">
                   <span className="library-row-title">{playlist.name}</span>
                   <span className="library-row-meta">
@@ -165,16 +216,120 @@ export function Library({ navigate }: { navigate: Navigate }) {
                     </button>
                     <button
                       type="button"
-                      className="library-row-trash"
-                      aria-label={`Apagar a playlist ${playlist.name}`}
+                      className={cx('library-row-more', menu === playlist.id && 'is-active')}
+                      aria-label={`Opções de ${playlist.name}`}
+                      aria-haspopup="menu"
+                      aria-expanded={menu === playlist.id}
                       onClick={(event) => {
                         event.stopPropagation()
-                        setDeleting(playlist.id)
+                        alternarMenu(playlist.id)
                       }}
                     >
-                      <TrashIcon size={18} />
+                      <MoreIcon size={20} />
                     </button>
                   </span>
+                )}
+
+                {menu === playlist.id && (
+                  <div
+                    className="row-menu"
+                    role="menu"
+                    aria-label={`Opções de ${playlist.name}`}
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                  >
+                    {playlist.trackIds.length > 0 && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="row-menu-item"
+                        onClick={() => {
+                          setMenu(null)
+                          playQueue(playlist.trackIds, playlist.trackIds[0])
+                        }}
+                      >
+                        <PlayIcon size={16} />
+                        Tocar
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item"
+                      onClick={() => {
+                        setMenu(null)
+                        setRenomear({ id: playlist.id, nome: playlist.name })
+                      }}
+                    >
+                      Mudar o nome
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item"
+                      onClick={() => {
+                        setMenu(null)
+                        escolherImagem(playlist.id)
+                      }}
+                    >
+                      Mudar a imagem
+                    </button>
+                    {playlist.cover && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="row-menu-item"
+                        onClick={() => {
+                          setMenu(null)
+                          setPlaylistCover(playlist.id, null)
+                        }}
+                      >
+                        Remover imagem
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item is-danger"
+                      onClick={() => lixoParaApagar(playlist.id)}
+                    >
+                      Eliminar playlist
+                    </button>
+                  </div>
+                )}
+
+                {renomear?.id === playlist.id && (
+                  <form
+                    className="library-row-edit"
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      fecharTeclado()
+                      renamePlaylist(playlist.id, renomear.nome)
+                      setRenomear(null)
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      value={renomear.nome}
+                      maxLength={40}
+                      aria-label={`Novo nome de ${playlist.name}`}
+                      onChange={(event) =>
+                        setRenomear({ id: playlist.id, nome: event.target.value })
+                      }
+                    />
+                    <button type="submit" className="connect-button">
+                      Guardar
+                    </button>
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      onClick={() => setRenomear(null)}
+                    >
+                      Cancelar
+                    </button>
+                  </form>
                 )}
               </div>
             ))}
@@ -182,7 +337,7 @@ export function Library({ navigate }: { navigate: Navigate }) {
             {catalogPlaylists.map((playlist) => (
               <div
                 key={playlist.id}
-                className="library-row"
+                className={cx('library-row', menu === playlist.id && 'is-menu-open')}
                 role="button"
                 tabIndex={0}
                 onClick={() => navigate({ type: 'playlist', id: playlist.id })}
@@ -212,16 +367,52 @@ export function Library({ navigate }: { navigate: Navigate }) {
                   </button>
                   <button
                     type="button"
-                    className="library-row-hide"
-                    aria-label={`Tirar ${playlist.name} da biblioteca`}
+                    className={cx('library-row-more', menu === playlist.id && 'is-active')}
+                    aria-label={`Opções de ${playlist.name}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu === playlist.id}
                     onClick={(event) => {
                       event.stopPropagation()
-                      hide(playlist.id)
+                      alternarMenu(playlist.id)
                     }}
                   >
-                    <span aria-hidden="true">×</span>
+                    <MoreIcon size={20} />
                   </button>
                 </span>
+
+                {menu === playlist.id && (
+                  <div
+                    className="row-menu"
+                    role="menu"
+                    aria-label={`Opções de ${playlist.name}`}
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item"
+                      onClick={() => {
+                        setMenu(null)
+                        playQueue(playlist.trackIds, playlist.trackIds[0])
+                      }}
+                    >
+                      <PlayIcon size={16} />
+                      Tocar
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item is-danger"
+                      onClick={() => {
+                        setMenu(null)
+                        hide(playlist.id)
+                      }}
+                    >
+                      Tirar da biblioteca
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -237,7 +428,7 @@ export function Library({ navigate }: { navigate: Navigate }) {
             {catalogAlbums.map((album) => (
               <div
                 key={album.id}
-                className="library-row"
+                className={cx('library-row', menu === album.id && 'is-menu-open')}
                 role="button"
                 tabIndex={0}
                 onClick={() => navigate({ type: 'album', id: album.id })}
@@ -266,16 +457,52 @@ export function Library({ navigate }: { navigate: Navigate }) {
                   </button>
                   <button
                     type="button"
-                    className="library-row-hide"
-                    aria-label={`Tirar ${album.title} da biblioteca`}
+                    className={cx('library-row-more', menu === album.id && 'is-active')}
+                    aria-label={`Opções de ${album.title}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu === album.id}
                     onClick={(event) => {
                       event.stopPropagation()
-                      hide(album.id)
+                      alternarMenu(album.id)
                     }}
                   >
-                    <span aria-hidden="true">×</span>
+                    <MoreIcon size={20} />
                   </button>
                 </span>
+
+                {menu === album.id && (
+                  <div
+                    className="row-menu"
+                    role="menu"
+                    aria-label={`Opções de ${album.title}`}
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item"
+                      onClick={() => {
+                        setMenu(null)
+                        playQueue(album.trackIds, album.trackIds[0])
+                      }}
+                    >
+                      <PlayIcon size={16} />
+                      Tocar
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="row-menu-item is-danger"
+                      onClick={() => {
+                        setMenu(null)
+                        hide(album.id)
+                      }}
+                    >
+                      Tirar da biblioteca
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>

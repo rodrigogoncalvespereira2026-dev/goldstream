@@ -5,6 +5,8 @@ export type UserPlaylist = {
   name: string
   trackIds: string[]
   createdAt: number
+  /** Imagem escolhida para a playlist (data URL). Sem ela, usa a capa da 1.ª música. */
+  cover?: string
 }
 
 const KEY = 'sonora:mine'
@@ -53,6 +55,14 @@ export const renamePlaylist = (id: string, name: string): void => {
   const clean = name.trim()
   if (!clean) return
   write(readPlaylists().map((item) => (item.id === id ? { ...item, name: clean } : item)))
+}
+
+export const setPlaylistCover = (id: string, cover: string | null): void => {
+  write(
+    readPlaylists().map((item) =>
+      item.id === id ? { ...item, cover: cover ?? undefined } : item,
+    ),
+  )
 }
 
 export const deletePlaylist = (id: string): void => {
