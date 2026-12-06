@@ -6855,3 +6855,123 @@ img {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* ---------- Contas do painel: procura, ordem e cartões ---------- */
+
+.admin-tools {
+  margin-bottom: 10px;
+}
+
+/* A procura ocupa a largura toda no telemóvel e não estica no PC. */
+.admin-search {
+  max-width: 340px;
+}
+
+.admin-chips {
+  margin: 0 0 12px;
+}
+
+.admin-count {
+  margin-bottom: 12px;
+}
+
+/* "limpar procura" veste-se de ligação, não de botão. */
+.admin-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Uma conta por cartão: no telemóvel cabe tudo à vista, sem arrastar a tabela. */
+.admin-contas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-conta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-conta-topo {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-conta-avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.admin-conta-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-conta-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.admin-conta-perfil {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Emails longos partem em vez de empurrar o cartão para fora do ecrã. */
+.admin-conta-email {
+  color: var(--muted);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-conta-email:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.admin-conta-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-conta-numeros span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-conta-numeros strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.admin-conta-data {
+  color: var(--muted);
+  font-size: 11px;
+}

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { Section } from '../components/Cards'
-import { SettingsIcon } from '../components/Icons'
+import { SearchIcon, SettingsIcon } from '../components/Icons'
 import { useAccount } from '../lib/account'
 import { lerToken } from '../lib/api'
 import {
@@ -23,12 +23,68 @@ const dataCurta = (valor: string | null): string => {
   return Number.isNaN(data.getTime()) ? '—' : data.toLocaleDateString('pt-PT')
 }
 
+/** Data e hora completas, para o detalhe ao pousar o dedo/rato na data. */
+const dataCompleta = (valor: string | null): string => {
+  if (!valor) return ''
+  const data = new Date(valor)
+  return Number.isNaN(data.getTime())
+    ? ''
+    : data.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })
+}
+
+/** Quando a conta foi criada, em milissegundos (sem data fica no fim). */
+const criadaEm = (conta: { criadaEm: string | null }): number => {
+  if (!conta.criadaEm) return 0
+  const data = new Date(conta.criadaEm).getTime()
+  return Number.isNaN(data) ? 0 : data
+}
+
+/** Só a palavra (o número já vem em negrito à frente, fora do plural). */
+const palavra = (total: number, um: string, muitos: string): string =>
+  total === 1 ? um : muitos
+
+type Ordem = 'recentes' | 'antigas' | 'nome' | 'ouvidas'
+
+const ORDENS: { id: Ordem; rotulo: string }[] = [
+  { id: 'recentes', rotulo: 'Mais recentes' },
+  { id: 'antigas', rotulo: 'Mais antigas' },
+  { id: 'nome', rotulo: 'Nome A–Z' },
+  { id: 'ouvidas', rotulo: 'Mais tempo ouvido' },
+]
+
 export function Admin({ navigate }: { navigate: Navigate }) {
   const account = useAccount()
   const permitido = isAdmin(account)
   const [servidor, setServidor] = useState<ResumoServidor | null>(null)
   const [erro, setErro] = useState('')
   const [aCarregar, setACarregar] = useState(true)
+  const [busca, setBusca] = useState('')
+  const [ordem, setOrdem] = useState<Ordem>('recentes')
+
+  /** Contas com a procura e a ordenação aplicadas (as do servidor ficam intactas). */
+  const contas = useMemo(() => {
+    if (!servidor) return []
+    const termo = busca.trim().toLowerCase()
+    const lista = servidor.contas.filter((conta) => {
+      if (!termo) return true
+      return [conta.nome, conta.perfilNome ?? '', conta.email].some((valor) =>
+        valor.toLowerCase().includes(termo),
+      )
+    })
+    const ordenada = [...lista]
+    if (ordem === 'nome') {
+      ordenada.sort((a, b) =>
+        (a.perfilNome ?? a.nome).localeCompare(b.perfilNome ?? b.nome, 'pt'),
+      )
+    } else if (ordem === 'ouvidas') {
+      ordenada.sort((a, b) => b.segundos - a.segundos)
+    } else if (ordem === 'antigas') {
+      ordenada.sort((a, b) => criadaEm(a) - criadaEm(b))
+    } else {
+      ordenada.sort((a, b) => criadaEm(b) - criadaEm(a))
+    }
+    return ordenada
+  }, [servidor, busca, ordem])
 
   useEffect(() => {
     if (!permitido) {
@@ -151,53 +207,92 @@ export function Admin({ navigate }: { navigate: Navigate }) {
                 title="Contas"
                 note={plural(servidor.totalContas, 'conta registada', 'contas registadas')}
               >
-                <div className="admin-scroll">
-                  <table className="admin-table">
-                    <thead>
-                      <tr>
-                        <th>Nome</th>
-                        <th>Email</th>
-                        <th>Criada</th>
-                        <th>Playlists</th>
-                        <th>Gostos</th>
-                        <th>Reproduções</th>
-                        <th>Tempo</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {servidor.contas.map((conta) => (
-                        <tr key={conta.id}>
-                          <td>
-                            <span className="admin-name">
-                              <Avatar
-                                name={conta.perfilNome ?? conta.nome}
-                                photo={conta.foto ?? undefined}
-                                className="admin-avatar"
-                              />
-                              <span className="admin-name-text">
-                                <span className="admin-name-perfil">
-                                  {conta.perfilNome ?? conta.nome}
-                                  {account && conta.id === account.id && (
-                                    <span className="admin-badge">sessão atual</span>
-                                  )}
-                                </span>
-                                {conta.perfilNome && conta.perfilNome !== conta.nome && (
-                                  <span className="admin-name-conta">{conta.nome}</span>
-                                )}
-                              </span>
-                            </span>
-                          </td>
-                          <td>{conta.email}</td>
-                          <td>{dataCurta(conta.criadaEm)}</td>
-                          <td>{conta.playlists}</td>
-                          <td>{conta.gostos}</td>
-                          <td>{conta.reproducoes}</td>
-                          <td>{formatListening(conta.segundos)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="admin-tools">
+                  <label className="search-field admin-search">
+                    <SearchIcon size={16} />
+                    <input
+                      type="search"
+                      value={busca}
+                      onChange={(evento) => setBusca(evento.target.value)}
+                      placeholder="Procurar por nome ou email"
+                      aria-label="Procurar contas"
+                    />
+                  </label>
                 </div>
+                <div className="chips admin-chips" role="group" aria-label="Ordenar contas">
+                  {ORDENS.map((opcao) => (
+                    <button
+                      key={opcao.id}
+                      type="button"
+                      className={ordem === opcao.id ? 'chip is-active' : 'chip'}
+                      aria-pressed={ordem === opcao.id}
+                      onClick={() => setOrdem(opcao.id)}
+                    >
+                      {opcao.rotulo}
+                    </button>
+                  ))}
+                </div>
+                {busca.trim() && (
+                  <p className="settings-note admin-count">
+                    {contas.length} de{' '}
+                    {plural(servidor.totalContas, 'conta', 'contas')} —{' '}
+                    <button type="button" className="admin-clear" onClick={() => setBusca('')}>
+                      limpar procura
+                    </button>
+                  </p>
+                )}
+                <ul className="admin-contas">
+                  {contas.map((conta) => (
+                    <li key={conta.id} className="admin-conta">
+                      <div className="admin-conta-topo">
+                        <Avatar
+                          name={conta.perfilNome ?? conta.nome}
+                          photo={conta.foto ?? undefined}
+                          className="admin-conta-avatar"
+                        />
+                        <div className="admin-conta-texto">
+                          <span className="admin-conta-nome">
+                            {conta.perfilNome ?? conta.nome}
+                            {account && conta.id === account.id && (
+                              <span className="admin-badge">sessão atual</span>
+                            )}
+                          </span>
+                          {conta.perfilNome && conta.perfilNome !== conta.nome && (
+                            <span className="admin-conta-perfil">{conta.nome}</span>
+                          )}
+                          <a className="admin-conta-email" href={`mailto:${conta.email}`}>
+                            {conta.email}
+                          </a>
+                        </div>
+                      </div>
+                      <div className="admin-conta-numeros">
+                        <span>
+                          <strong>{conta.playlists}</strong>{' '}
+                          {palavra(conta.playlists, 'playlist', 'playlists')}
+                        </span>
+                        <span>
+                          <strong>{conta.gostos}</strong>{' '}
+                          {palavra(conta.gostos, 'gosto', 'gostos')}
+                        </span>
+                        <span>
+                          <strong>{conta.reproducoes}</strong>{' '}
+                          {palavra(conta.reproducoes, 'reprodução', 'reproduções')}
+                        </span>
+                        <span>
+                          <strong>{formatListening(conta.segundos)}</strong> ouvidos
+                        </span>
+                      </div>
+                      <span className="admin-conta-data" title={dataCompleta(conta.criadaEm)}>
+                        Criada a {dataCurta(conta.criadaEm)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {!contas.length && (
+                  <p className="settings-note">
+                    Nenhuma conta corresponde a “{busca.trim()}”.
+                  </p>
+                )}
               </Section>
             </div>
           </>
