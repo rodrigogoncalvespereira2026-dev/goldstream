@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { ArrowLeftIcon, ArrowRightIcon, MicIcon, SearchIcon } from './Icons'
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, MicIcon, SearchIcon } from './Icons'
 import { useEscuta } from '../lib/voz'
 import type { Navigate } from '../lib/nav'
 import { cx } from '../lib/format'
@@ -89,6 +89,19 @@ export function TopBar({
               }
             }}
           />
+          {definicoes.valor ? (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => definicoes.aoMudar('')}
+              // Sem tirar o foco do campo, o teclado não fechar ao apagar.
+              onMouseDown={(event) => event.preventDefault()}
+              aria-label="Limpar a procura"
+              title="Limpar"
+            >
+              <CloseIcon size={16} />
+            </button>
+          ) : null}
         </label>
       ) : (
         <label className="search-field">
@@ -111,6 +124,21 @@ export function TopBar({
               }
             }}
           />
+          {query ? (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => {
+                onQuery('')
+                // Deixa o campo pronto a escrever de novo.
+                campoBusca.current?.focus()
+              }}
+              aria-label="Limpar a procura"
+              title="Limpar"
+            >
+              <CloseIcon size={16} />
+            </button>
+          ) : null}
           {escuta.disponivel && (
             <button
               type="button"

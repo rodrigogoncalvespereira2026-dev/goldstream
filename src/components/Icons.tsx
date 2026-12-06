@@ -28,6 +28,12 @@ export const SearchIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+export const CloseIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="m6 6 12 12M18 6 6 18" />
+  </svg>
+)
+
 export const MicIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
     <rect x="9" y="2.5" width="6" height="11" rx="3" />

@@ -364,6 +364,27 @@ img {
   color: var(--muted);
 }
 
+/* O X da procura é nosso (o do sistema é pequeno e quase não se vê). */
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.search-clear:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.search-clear:active {
+  background: rgba(255, 255, 255, 0.32);
+}
+
 .search-mic {
   display: grid;
   place-items: center;
@@ -399,9 +420,7 @@ img {
 }
 
 .search-field input::-webkit-search-cancel-button {
-  filter: invert(1);
-  opacity: 0.6;
-  cursor: pointer;
+  display: none;
 }
 
 .topbar-right {
