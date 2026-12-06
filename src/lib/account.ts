@@ -133,9 +133,8 @@ export const useAccount = (): Account | null => {
 const hidratar = (
   dados: Record<string, string | null>,
   contaId: string,
-): { porEnviar: boolean; mudou: boolean } => {
+): { porEnviar: boolean } => {
   let porEnviar = false
-  let mudou = false
 
   DATA_KEYS.forEach((key) => {
     const doServidor = dados[key] ?? null
@@ -149,12 +148,11 @@ const hidratar = (
       porEnviar = true
     }
     const valor = escolhido && escolhido.length ? escolhido : null
-    if (valor !== local) mudou = true
     gravar(key, valor)
   })
 
   gravar(DONO, contaId)
-  return { porEnviar, mudou }
+  return { porEnviar }
 }
 
 const comTempoLimite = <T>(promessa: Promise<T>, ms: number): Promise<T> =>
@@ -195,21 +193,6 @@ export const saveAccountData = (): void => {
  * Retoma a sessão guardada antes do primeiro ecrã. Sem rede, a app abre com o
  * que está no telemóvel e volta a tentar na próxima abertura.
  */
-/** Recarrega a app quando a conta trouxe dados, para o ecrã os mostrar. */
-const recarregarParaMostrar = (): void => {
-  if (typeof document === 'undefined') return
-  const raiz = document.getElementById('root')
-  if (!raiz || !raiz.firstElementChild) return
-  try {
-    const ultima = Number(sessionStorage.getItem('sonora:recarregou') ?? 0)
-    if (Date.now() - ultima < 20000) return
-    sessionStorage.setItem('sonora:recarregou', String(Date.now()))
-  } catch {
-    /* sem sessionStorage */
-  }
-  window.location.reload()
-}
-
 let aSincronizar = false
 let ultimaSincronizacao = 0
 
@@ -223,14 +206,13 @@ export async function sincronizarConta(): Promise<void> {
   aSincronizar = true
   try {
     const resposta = await comTempoLimite(pedir<RespostaEu>('/api/auth/eu', { token }), 20000)
-    const { porEnviar, mudou } = hidratar(resposta.dados ?? {}, resposta.conta.id)
+    const { porEnviar } = hidratar(resposta.dados ?? {}, resposta.conta.id)
     guardarConta(paraConta(resposta.conta))
     // Cada abertura recorda a conta para o seletor da página de entrada.
     lembrarConta(resposta.conta)
     ultimaSincronizacao = Date.now()
     emit()
     if (porEnviar) await enviarDados().catch(() => {})
-    if (mudou) recarregarParaMostrar()
   } catch (falha) {
     if (falha instanceof ErroApi && falha.estado === 401) {
       guardarToken(null)
@@ -344,10 +326,4 @@ if (typeof window !== 'undefined') {
     if (document.visibilityState === 'hidden') agendar()
   })
   window.setInterval(agendar, 20000)
-  window.setInterval(() => {
-    if (document.visibilityState === 'visible') void sincronizarConta()
-  }, 60000)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void sincronizarConta()
-  })
 }
