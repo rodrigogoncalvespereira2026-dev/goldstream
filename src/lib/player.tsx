@@ -1841,8 +1841,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       return
     }
-    // Sem fila do plugin: a app escolhe a próxima e o efeito de carga troca o player.
-    step(1, true)
+    // Sem fila do plugin: a app escolhe a próxima e o efeito de carga troca o
+    // player. Tem de voltar a dar play — o fim da faixa dispara uma pausa que
+    // deixava a música seguinte parada a 0:00.
+    step(1)
   }, [step])
 
   useEffect(() => {
