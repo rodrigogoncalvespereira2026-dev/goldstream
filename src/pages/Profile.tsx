@@ -88,7 +88,6 @@ export function Profile({ navigate }: { navigate: Navigate }) {
 
       <Section title="Foto de perfil" note="Escolhe uma imagem do telemóvel">
         <div className="profile-photo">
-          <Avatar name={profile.name} photo={profile.photo} className="profile-photo-avatar" />
           <input
             ref={fileRef}
             type="file"

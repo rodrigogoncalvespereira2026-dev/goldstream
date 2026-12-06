@@ -4024,23 +4024,6 @@ img {
 
 .profile-photo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-}
-
-.profile-photo-avatar {
-  width: 96px;
-  height: 96px;
-  flex: none;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(140deg, #1ed760, #0b6b34);
-  color: #06140c;
-  font-size: 38px;
-  font-weight: 800;
-  box-shadow: 0 0 0 3px rgba(30, 215, 96, 0.28), 0 10px 26px rgba(0, 0, 0, 0.45);
 }
 
 .profile-photo-acoes {
@@ -4049,7 +4032,6 @@ img {
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex: 1 1 220px;
 }
 
 .profile-photo-nota {
