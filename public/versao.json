@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.18",
-  "codigo": 21,
+  "versao": "1.0.19",
+  "codigo": 22,
   "novidades": [
-    "O arranque da app no telemóvel já mostra a marca dourada, sem ecrã genérico."
+    "Volta ao arranque da versão anterior."
   ]
 }
