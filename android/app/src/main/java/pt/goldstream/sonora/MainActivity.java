@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppVersionPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(YouTubeAudioPlugin.class);
+        registerPlugin(PlaybackKeepAlivePlugin.class);
         super.onCreate(savedInstanceState);
 
         // O player do YouTube toca dentro da app (iframe). Sem isto o WebView exige

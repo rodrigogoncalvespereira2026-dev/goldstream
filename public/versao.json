@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.20",
-  "codigo": 23,
+  "versao": "1.0.21",
+  "codigo": 24,
   "novidades": [
-    "A música volta a tocar em segundo plano e com o ecrã bloqueado; a barra anda pelo motor do telemóvel."
+    "A app toca com o mesmo leitor do site e a música continua em segundo plano, com o ecrã bloqueado."
   ]
 }

@@ -30,6 +30,7 @@ import {
   scriptInjetado,
 } from './platform'
 import { logNative, logNativeCall, secsText } from './nativeLog'
+import { manterMusicaViva } from './segundoPlano'
 
 type RepeatMode = 'off' | 'all' | 'one'
 
@@ -235,12 +236,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
    */
   const [nativeReady, setNativeReady] = useState(!nativePlatform)
   /**
-   * No telemóvel manda o motor nativo (ExoPlayer), que é o único que toca com a
-   * app em segundo plano e o ecrã bloqueado. "motorWeb" fica sempre desligado:
-   * serve só para o caminho do site, onde não há motor nativo.
+   * Um só leitor, igual no link e no APK: o <audio> da WebView, que toca sempre.
+   * O motor nativo do plugin deixava faixas mudas e a barra parada. Para a
+   * música não parar em segundo plano há um serviço nativo (segundoPlano.ts).
    */
-  const [motorWeb] = useState(false)
-  const motorWebRef = useRef(false)
+  const [motorWeb] = useState(nativePlatform)
+  const motorWebRef = useRef(nativePlatform)
   const addRecentRef = useRef<(id: string) => void>(() => {})
 
   const [stageEl, setStageEl] = useState<HTMLElement | null>(null)
@@ -1002,6 +1003,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const loaded = nativeLoadedRef.current
     if (loaded && loaded !== currentId) void dropNativeAsset(loaded)
   }, [currentId, nativePlatform, dropNativeAsset])
+
+  // Segundo plano: enquanto há música a tocar, um serviço em primeiro plano
+  // impede o Android de congelar a app e de cortar o áudio.
+  useEffect(() => {
+    manterMusicaViva(nativePlatform && isPlaying && !usesIframe)
+  }, [nativePlatform, isPlaying, usesIframe])
 
   // Barra e estado do motor nativo por amostragem: os eventos "currentTime" do
   // plugin chegavam tarde ou não chegavam (interface parada com música a tocar),
