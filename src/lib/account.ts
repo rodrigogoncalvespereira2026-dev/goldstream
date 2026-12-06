@@ -127,18 +127,16 @@ export const useAccount = (): Account | null => {
  * enviado). Devolve `true` quando há dados locais por enviar.
  */
 const hidratar = (dados: Record<string, string | null>, contaId: string): boolean => {
-  const dono = ler(DONO)
-  const mesmoDono = dono === contaId
-  // Sem marca (primeira entrada depois da atualização) aceita-se o local; com
-  // marca de outra conta, manda o servidor, para não misturar contas.
-  const aceitaLocal = mesmoDono || dono === null
   let porEnviar = false
 
   DATA_KEYS.forEach((key) => {
     const doServidor = dados[key] ?? null
     const local = ler(key)
+    // O servidor manda quando tem o campo. Se não tiver (conta antiga, gravação
+    // que falhou, conta criada noutro aparelho), fica o que está no telemóvel e
+    // sobe — nunca se apaga o que a pessoa guardou por o servidor estar vazio.
     let escolhido = doServidor
-    if (aceitaLocal && vazio(doServidor) && !vazio(local)) {
+    if (vazio(doServidor) && !vazio(local)) {
       escolhido = local
       porEnviar = true
     }

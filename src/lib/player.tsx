@@ -234,6 +234,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
    * nenhum efeito pode mandar no motor — era isso que apagava a música que já tocava.
    */
   const [nativeReady, setNativeReady] = useState(!nativePlatform)
+  /**
+   * O motor nativo às vezes aceita a faixa e não toca nada (acontece com faixas
+   * do catálogo). Nesse caso a app passa a tocar pelo <audio> da WebView — o
+   * mesmo motor do site, que toca sempre — em vez de ficar em silêncio.
+   */
+  const [motorWeb, setMotorWeb] = useState(false)
+  const motorWebRef = useRef(false)
+  useEffect(() => {
+    motorWebRef.current = motorWeb
+  }, [motorWeb])
   const addRecentRef = useRef<(id: string) => void>(() => {})
 
   const [stageEl, setStageEl] = useState<HTMLElement | null>(null)
@@ -365,7 +375,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /** Manda o motor ativo calar/tocar já, sem esperar por efeitos nem pela fila. */
   const applyPlaybackNow = useCallback(
     (play: boolean) => {
-      if (nativePlatform && !usesIframeRef.current) {
+      if (nativePlatform && !usesIframeRef.current && !motorWebRef.current) {
         const assetId = nativeLoadedRef.current
         const { order: list, pos: index } = stateRef.current
         const activeId = index >= 0 ? list[index] : null
@@ -471,7 +481,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // ---------- motor 1: elemento de áudio (Audius, Apple, catálogo local) ----------
   useEffect(() => {
     // No telemóvel o som sai do motor nativo: um <audio> aqui tocava em duplicado.
-    if (nativePlatform) return
+    // Quando o motor nativo não toca (motorWeb), é esta a saída de emergência.
+    if (nativePlatform && !motorWeb) return
     const audio = new Audio()
     audio.preload = 'auto'
     audioRef.current = audio
@@ -554,11 +565,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audioRef.current = null
       loadedIdRef.current = null
     }
-  }, [])
+  }, [nativePlatform, motorWeb])
 
   // ---------- motor nativo (Android): continua com a app em segundo plano ----------
   useEffect(() => {
-    if (!nativePlatform) return
+    if (!nativePlatform || motorWeb) return
     let disposed = false
     const cleanups: Array<() => void> = []
 
@@ -685,7 +696,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       disposed = true
       cleanups.forEach((run) => run())
     }
-  }, [nativePlatform])
+  }, [nativePlatform, motorWeb])
 
   // Guarda a faixa em curso para o "agora tocando" voltar a aparecer ao reabrir a app.
   useEffect(() => {
@@ -763,7 +774,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
-    if (!nativePlatform) return
+    if (!nativePlatform || motorWeb) return
     void syncFromNative()
     const onVisible = () => {
       if (document.visibilityState === 'visible') void syncFromNative(true)
@@ -774,7 +785,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // Load the selected track and honour the play/pause intent.
   useEffect(() => {
-    if (nativePlatform) {
+    if (nativePlatform && !motorWeb) {
       // Antes de adotar o player guardado, mexer no motor calava a música que já
       // estava a tocar. Esperar pelo syncFromNative.
       if (!nativeReady) return
@@ -902,6 +913,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             .catch(() => false)
         }
         if (!started) logNative('error', `play desistiu · ${track.title}`)
+        if (started) {
+          const arranqueEm = Date.now()
+          window.setTimeout(() => {
+            if (motorWebRef.current || cancelled) return
+            if (nativeLoadedRef.current !== track.id) return
+            if (lastTickRef.current >= arranqueEm) return
+            logNative('error', `sem som em 3 s · ${track.title} → leitor da app`)
+            setMotorWeb(true)
+            setPlayerNotice({ message: 'A tocar pelo leitor da app.' })
+          }, 3000)
+        }
         // O volume do utilizador não viaja com a faixa: aplica-se ao player novo.
         if (started) {
           void NativeAudio.setVolume({
@@ -974,6 +996,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     queueNonce,
     pausarAudio,
     ignorarPausaPropria,
+    motorWeb,
   ])
 
 
@@ -996,7 +1019,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   // Enquanto toca: amostra periódica do player único (diagnóstico no telemóvel).
   useEffect(() => {
-    if (!nativePlatform || !isPlaying || usesIframe) return
+    if (!nativePlatform || motorWeb || !isPlaying || usesIframe) return
     let ticks = 0
     const timer = window.setInterval(() => {
       ticks += 1
@@ -1016,7 +1039,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         )
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [nativePlatform, isPlaying, usesIframe])
+  }, [nativePlatform, isPlaying, usesIframe, motorWeb])
 
   // Se a faixa deixou de tocar no iframe (áudio resolvido ou outra faixa), o vídeo tem de calar.
   useEffect(() => {
@@ -1031,7 +1054,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [usesIframe, current])
 
   useEffect(() => {
-    if (nativePlatform) {
+    if (nativePlatform && !motorWeb) {
       const assetId = nativeLoadedRef.current
       if (assetId) {
         void NativeAudio.setVolume({
@@ -1048,7 +1071,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } catch {
       /* player ainda não existe */
     }
-  }, [volume, muted, nativePlatform])
+  }, [volume, muted, nativePlatform, motorWeb])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -1307,7 +1330,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timer)
       probe.removeAttribute('src')
     }
-  }, [nativePlatform])
+  }, [nativePlatform, motorWeb])
 
   const addRecent = useCallback((id: string) => {
     setRecent((prev) => [id, ...prev.filter((item) => item !== id)].slice(0, 12))
@@ -1802,7 +1825,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     window.addEventListener('goldstream-native-control', onControl)
     return () => window.removeEventListener('goldstream-native-control', onControl)
-  }, [nativePlatform])
+  }, [nativePlatform, motorWeb])
 
   // Alimenta o relógio paralelo: quem só reage a saltos não é acordado a cada tique.
   useEffect(() => {
