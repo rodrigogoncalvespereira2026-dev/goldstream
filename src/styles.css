@@ -4034,6 +4034,29 @@ img {
   min-width: 0;
 }
 
+/* Botões da foto: retângulo arredondado e largura igual, em vez de pílula larga */
+.profile-photo-acoes .profile-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.profile-photo-acoes .profile-button-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 340px) {
+  .profile-photo-acoes .profile-button {
+    flex: 1 1 100%;
+  }
+}
+
 .profile-photo-nota {
   margin: 14px 0 0;
   font-size: 13px;
