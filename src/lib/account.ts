@@ -39,6 +39,10 @@ const DATA_KEYS = [
   'sonora:ver-video',
   'sonora:np-transparente',
   'sonora:mostrar-tiktok',
+  // Pesquisas feitas e coisas tiradas da biblioteca: também são da pessoa, por
+  // isso vão para a conta (antes ficavam só no aparelho onde foram feitas).
+  'sonora:searches',
+  'sonora:hidden',
 ]
 
 const CONTA = 'sonora:conta'
@@ -126,8 +130,12 @@ export const useAccount = (): Account | null => {
  * se o servidor não tiver um campo e o aparelho tiver, fica o do aparelho (e é
  * enviado). Devolve `true` quando há dados locais por enviar.
  */
-const hidratar = (dados: Record<string, string | null>, contaId: string): boolean => {
+const hidratar = (
+  dados: Record<string, string | null>,
+  contaId: string,
+): { porEnviar: boolean; mudou: boolean } => {
   let porEnviar = false
+  let mudou = false
 
   DATA_KEYS.forEach((key) => {
     const doServidor = dados[key] ?? null
@@ -140,11 +148,13 @@ const hidratar = (dados: Record<string, string | null>, contaId: string): boolea
       escolhido = local
       porEnviar = true
     }
-    gravar(key, escolhido && escolhido.length ? escolhido : null)
+    const valor = escolhido && escolhido.length ? escolhido : null
+    if (valor !== local) mudou = true
+    gravar(key, valor)
   })
 
   gravar(DONO, contaId)
-  return porEnviar
+  return { porEnviar, mudou }
 }
 
 const comTempoLimite = <T>(promessa: Promise<T>, ms: number): Promise<T> =>
@@ -185,32 +195,70 @@ export const saveAccountData = (): void => {
  * Retoma a sessão guardada antes do primeiro ecrã. Sem rede, a app abre com o
  * que está no telemóvel e volta a tentar na próxima abertura.
  */
-export async function restaurarSessao(): Promise<void> {
-  const token = lerToken()
-  if (!token) {
-    if (cached) {
-      guardarConta(null)
-      cached = null
-    }
-    return
-  }
-  if (!cached) return
+/** Recarrega a app quando a conta trouxe dados, para o ecrã os mostrar. */
+const recarregarParaMostrar = (): void => {
+  if (typeof document === 'undefined') return
+  const raiz = document.getElementById('root')
+  if (!raiz || !raiz.firstElementChild) return
   try {
-    // A API pode estar a acordar (plano free): não vale a pena segurar o
-    // arranque da app à espera. Sem resposta a tempo, abre com o telemóvel.
-    const resposta = await comTempoLimite(pedir<RespostaEu>('/api/auth/eu', { token }), 4000)
-    const porEnviar = hidratar(resposta.dados ?? {}, resposta.conta.id)
+    const ultima = Number(sessionStorage.getItem('sonora:recarregou') ?? 0)
+    if (Date.now() - ultima < 20000) return
+    sessionStorage.setItem('sonora:recarregou', String(Date.now()))
+  } catch {
+    /* sem sessionStorage */
+  }
+  window.location.reload()
+}
+
+let aSincronizar = false
+let ultimaSincronizacao = 0
+
+/**
+ * Traz os dados da conta e junta-os aos do aparelho. É isto que faz as curtidas,
+ * as playlists e as pesquisas do servidor aparecerem também no telemóvel.
+ */
+export async function sincronizarConta(): Promise<void> {
+  const token = lerToken()
+  if (!token || aSincronizar) return
+  aSincronizar = true
+  try {
+    const resposta = await comTempoLimite(pedir<RespostaEu>('/api/auth/eu', { token }), 20000)
+    const { porEnviar, mudou } = hidratar(resposta.dados ?? {}, resposta.conta.id)
     guardarConta(paraConta(resposta.conta))
     // Cada abertura recorda a conta para o seletor da página de entrada.
     lembrarConta(resposta.conta)
+    ultimaSincronizacao = Date.now()
     emit()
     if (porEnviar) await enviarDados().catch(() => {})
+    if (mudou) recarregarParaMostrar()
   } catch (falha) {
     if (falha instanceof ErroApi && falha.estado === 401) {
       guardarToken(null)
       guardarConta(null)
       emit()
     }
+  } finally {
+    aSincronizar = false
+  }
+}
+
+export async function restaurarSessao(): Promise<void> {
+  if (!lerToken()) {
+    if (cached) {
+      guardarConta(null)
+      cached = null
+    }
+    return
+  }
+  // A API do plano free pode estar a acordar e demorar mais de 20 s. Uma espera
+  // curta deixava o telemóvel com os dados vazios e a conta cheia; agora insiste.
+  await sincronizarConta()
+  if (ultimaSincronizacao === 0) {
+    ;[5000, 15000, 30000].forEach((espera) => {
+      window.setTimeout(() => {
+        if (ultimaSincronizacao === 0) void sincronizarConta()
+      }, espera)
+    })
   }
 }
 
@@ -296,4 +344,10 @@ if (typeof window !== 'undefined') {
     if (document.visibilityState === 'hidden') agendar()
   })
   window.setInterval(agendar, 20000)
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') void sincronizarConta()
+  }, 60000)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void sincronizarConta()
+  })
 }

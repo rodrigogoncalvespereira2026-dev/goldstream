@@ -61,7 +61,9 @@ function arrancar() {
 // Definições e o aviso de atualização já lerem o número certo.
 void carregarVersaoNativa()
 
-// A sessão é confirmada no servidor (e os dados da conta carregados) antes do
-// primeiro desenho, senão a app abria com os dados de outra conta durante um
-// instante. Sem rede, abre com o que está guardado no telemóvel.
-void restaurarSessao().finally(arrancar)
+// A conta é confirmada e sincronizada em segundo plano: a app desenha já com o
+// que está no aparelho e, se a conta trouxer curtidas, playlists ou pesquisas
+// novas, recarrega sozinha para as mostrar. Assim a API lenta do plano free já
+// não deixa a app vazia nem segura o arranque.
+void restaurarSessao()
+arrancar()
