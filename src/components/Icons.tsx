@@ -119,11 +119,12 @@ export const TrashIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+/** Três pontos na vertical (⋮): é o menu de opções das linhas da biblioteca. */
 export const MoreIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest} fill="currentColor" stroke="none">
-    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="5" r="1.8" />
     <circle cx="12" cy="12" r="1.8" />
-    <circle cx="19" cy="12" r="1.8" />
+    <circle cx="12" cy="19" r="1.8" />
   </svg>
 )
 
