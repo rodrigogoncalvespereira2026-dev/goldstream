@@ -1,8 +1,19 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 
+export type FaixaNaBarra = {
+  title: string
+  artist: string
+  album: string
+  cover: string
+  playing: boolean
+  position: number
+  duration: number
+}
+
 type PlaybackKeepAlive = {
   start(): Promise<void>
   stop(): Promise<void>
+  atualizar(faixa: FaixaNaBarra): Promise<void>
 }
 
 /** Serviço nativo que impede o Android de cortar o áudio em segundo plano. */
@@ -26,4 +37,13 @@ export function manterMusicaViva(ligar: boolean): void {
     // plano. Nada a fazer aqui.
     ligado = !ligar
   })
+}
+
+/**
+ * Passa a faixa atual ao serviço nativo: é o que faz o cartão do ecrã bloqueado
+ * e a notificação mostrarem o título, o artista e a capa.
+ */
+export function mostrarNaBarra(faixa: FaixaNaBarra): void {
+  if (!disponivel()) return
+  void Plugin.atualizar(faixa).catch(() => {})
 }

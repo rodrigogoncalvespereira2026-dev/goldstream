@@ -30,7 +30,7 @@ import {
   scriptInjetado,
 } from './platform'
 import { logNative, logNativeCall, secsText } from './nativeLog'
-import { manterMusicaViva } from './segundoPlano'
+import { manterMusicaViva, mostrarNaBarra } from './segundoPlano'
 
 type RepeatMode = 'off' | 'all' | 'one'
 
@@ -147,14 +147,25 @@ const readPlayerState = (): {
     playing?: unknown
     assetId?: unknown
   }>(KEYS.player, {})
+  const existe = (id: string): boolean => typeof id === 'string' && Boolean(getTrack(id))
   const raw = Array.isArray(saved.order) ? saved.order : []
-  const ids = raw.filter(
-    (id): id is string => typeof id === 'string' && Boolean(getTrack(id)),
-  )
+  const ids = raw.filter(existe)
+  // Sem fila guardada (instalação nova, dados do WebView limpos) o player abria
+  // vazio — "Em pausa", 00:00 e sem capa. Fica a última fila tocada, senão as
+  // curtidas, senão uma seleção do catálogo: há sempre uma música para mostrar.
+  const recentes = readStored<string[]>(KEYS.recent, []).filter(existe)
+  const curtidas = readStored<string[]>(KEYS.liked, []).filter(existe)
+  const order = ids.length
+    ? ids
+    : recentes.length
+      ? recentes
+      : curtidas.length
+        ? curtidas
+        : TRACKS.slice(0, 10).map((track) => track.id)
   const index = typeof saved.pos === 'number' ? Math.floor(saved.pos) : -1
   return {
-    order: ids,
-    pos: index >= 0 && index < ids.length ? index : -1,
+    order,
+    pos: index >= 0 && index < order.length ? index : order.length ? 0 : -1,
     playing: saved.playing === true,
     assetId:
       typeof saved.assetId === 'string' && getTrack(saved.assetId) ? saved.assetId : null,
@@ -1581,6 +1592,45 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       /* ação não suportada neste WebView */
     }
   }, [current, isPlaying])
+
+  // Cartão do sistema (ecrã bloqueado e aviso): título, artista, capa e tempo.
+  useEffect(() => {
+    if (!nativePlatform || !current) return
+    mostrarNaBarra({
+      title: current.title,
+      artist: current.artist,
+      album: current.albumTitle,
+      cover: new URL(current.cover, window.location.origin).href,
+      playing: isPlaying,
+      position: Math.floor(currentTimeRef.current ?? 0),
+      duration: Math.floor(
+        nativeDurationRef.current || durations[current.id] || current.duration || 0,
+      ),
+    })
+  }, [nativePlatform, current, isPlaying, durations])
+
+  // Os botões do cartão do sistema mexem no mesmo estado dos botões da app.
+  useEffect(() => {
+    if (!nativePlatform) return
+    const aoCartao = (evento: Event) => {
+      const acao = String((evento as CustomEvent).detail ?? "")
+      if (acao === "play") {
+        setIntent(true)
+        applyPlaybackNow(true)
+      } else if (acao === "pause") {
+        setIntent(false)
+        applyPlaybackNow(false)
+      } else if (acao === "next") {
+        nextRef.current()
+      } else if (acao === "prev") {
+        prevRef.current()
+      } else if (acao.startsWith("seek:")) {
+        seekRef.current(Number(acao.slice(5)))
+      }
+    }
+    window.addEventListener("goldstream:media", aoCartao)
+    return () => window.removeEventListener("goldstream:media", aoCartao)
+  }, [nativePlatform, applyPlaybackNow, setIntent])
 
   const changeVolume = useCallback((value: number) => {
     const clamped = Math.min(1, Math.max(0, value))
