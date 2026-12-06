@@ -1324,18 +1324,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const aoMudar = () => {
       const faixa = currentRef.current
       if (!faixa || faixa.provider !== 'youtube') return
-      if (document.visibilityState === 'hidden') {
+      // Só se troca ao sair. Ao voltar à app fica no leitor da app: a ida e volta
+      // entre os dois motores era o que travava a música por um segundo de cada vez.
+      if (document.visibilityState === 'hidden' && !audioDoYoutubeRef.current) {
         if (!ytAudioRef.current[faixa.id]) return
         retomarRef.current = currentTimeRef.current
         setAudioDoYoutube(true)
-      } else if (audioDoYoutubeRef.current) {
-        retomarYtRef.current = currentTimeRef.current
-        setAudioDoYoutube(false)
       }
     }
     document.addEventListener('visibilitychange', aoMudar)
     return () => document.removeEventListener('visibilitychange', aoMudar)
   }, [nativePlatform])
+
+  // Faixa nova sem áudio direto pronto: volta ao player embutido até haver.
+  useEffect(() => {
+    if (!audioDoYoutube || !isYouTube) return
+    if (!ytAudioSrc) setAudioDoYoutube(false)
+  }, [audioDoYoutube, isYouTube, ytAudioSrc])
 
   // Faixas do YouTube: resolve o áudio direto para continuarem a tocar fora da app.
   useEffect(() => {
