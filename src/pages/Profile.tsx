@@ -11,11 +11,14 @@ import { Section } from '../components/Cards'
 import { VoltarAoTopo } from '../components/VoltarAoTopo'
 import { CoverImage } from '../components/CoverImage'
 import {
+  CameraIcon,
   CheckIcon,
   ClockIcon,
   HeartIcon,
   LibraryIcon,
+  PlayIcon,
   SettingsIcon,
+  TrashIcon,
   UserIcon,
 } from '../components/Icons'
 import type { Navigate } from '../lib/nav'
@@ -85,6 +88,7 @@ export function Profile({ navigate }: { navigate: Navigate }) {
 
       <Section title="Foto de perfil" note="Escolhe uma imagem do telemóvel">
         <div className="profile-photo">
+          <Avatar name={profile.name} photo={profile.photo} className="profile-photo-avatar" />
           <input
             ref={fileRef}
             type="file"
@@ -95,21 +99,28 @@ export function Profile({ navigate }: { navigate: Navigate }) {
               event.target.value = ''
             }}
           />
-          <button
-            type="button"
-            className="connect-button"
-            onClick={() => fileRef.current?.click()}
-          >
-            <UserIcon size={18} />
-            Escolher foto
-          </button>
-          {profile.photo && (
-            <button type="button" className="ghost-button" onClick={removePhoto}>
-              Remover foto
+          <div className="profile-photo-acoes">
+            <button
+              type="button"
+              className="profile-button"
+              onClick={() => fileRef.current?.click()}
+            >
+              <CameraIcon size={18} />
+              Escolher foto
             </button>
-          )}
+            {profile.photo && (
+              <button
+                type="button"
+                className="profile-button profile-button-ghost"
+                onClick={removePhoto}
+              >
+                <TrashIcon size={16} />
+                Remover foto
+              </button>
+            )}
+          </div>
         </div>
-        {photoNote && <p className="settings-note">{photoNote}</p>}
+        {photoNote && <p className="profile-photo-nota">{photoNote}</p>}
       </Section>
 
       <Section title="O teu nome" note="Aparece no perfil e no avatar">
@@ -127,7 +138,7 @@ export function Profile({ navigate }: { navigate: Navigate }) {
             aria-label="Nome do perfil"
             maxLength={40}
           />
-          <button type="submit" className="connect-button">
+          <button type="submit" className="profile-button">
             {saved ? (
               <>
                 <CheckIcon size={16} />
@@ -143,18 +154,30 @@ export function Profile({ navigate }: { navigate: Navigate }) {
       <Section title="Estatísticas de audição" note="Contadas neste dispositivo">
         <div className="stat-grid">
           <div className="stat-card">
+            <span className="stat-icon">
+              <PlayIcon size={15} />
+            </span>
             <strong>{stats.plays}</strong>
             <span>{plural(stats.plays, 'reprodução', 'reproduções')}</span>
           </div>
           <div className="stat-card">
+            <span className="stat-icon">
+              <ClockIcon size={15} />
+            </span>
             <strong>{formatListening(stats.seconds)}</strong>
             <span>tempo ouvido</span>
           </div>
           <div className="stat-card">
+            <span className="stat-icon">
+              <HeartIcon size={15} filled />
+            </span>
             <strong>{liked.length}</strong>
             <span>músicas curtidas</span>
           </div>
           <div className="stat-card">
+            <span className="stat-icon">
+              <UserIcon size={15} />
+            </span>
             <strong>{artists.size}</strong>
             <span>artistas ouvidos</span>
           </div>

@@ -28,6 +28,13 @@ export const SearchIcon = ({ size = 24, ...rest }: IconProps) => (
   </svg>
 )
 
+export const CameraIcon = ({ size = 24, ...rest }: IconProps) => (
+  <svg {...base(size)} {...rest}>
+    <path d="M4.4 7.6h2.9l1.4-2.2h6.6l1.4 2.2h2.9a1.6 1.6 0 0 1 1.6 1.6v8.6a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6V9.2a1.6 1.6 0 0 1 1.6-1.6z" />
+    <circle cx="12" cy="13" r="3.3" />
+  </svg>
+)
+
 export const CloseIcon = ({ size = 24, ...rest }: IconProps) => (
   <svg {...base(size)} {...rest}>
     <path d="m6 6 12 12M18 6 6 18" />
