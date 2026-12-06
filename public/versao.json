@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.17",
-  "codigo": 20,
+  "versao": "1.0.18",
+  "codigo": 21,
   "novidades": [
-    "As músicas do YouTube tocam pelo player do YouTube dentro da app, já desde o toque."
+    "O arranque da app no telemóvel já mostra a marca dourada, sem ecrã genérico."
   ]
 }

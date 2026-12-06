@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores do ecrã de arranque nativo (antes do splash do site). -->
+<resources>
+    <color name="arranque_fundo">#08080A</color>
+</resources>

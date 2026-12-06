@@ -16,7 +16,12 @@
     </style>
 
 
+    <!-- Arranque nativo com a marca: fundo escuro e o logótipo dourado ao centro.
+         No Android 12+ valem as duas linhas windowSplashScreen*; nas versões
+         anteriores é o android:background que aparece. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/arranque_fundo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/arranque_logotipo</item>
+        <item name="android:background">@drawable/arranque_marca</item>
     </style>
 </resources>
