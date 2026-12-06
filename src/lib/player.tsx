@@ -235,12 +235,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
    */
   const [nativeReady, setNativeReady] = useState(!nativePlatform)
   /**
-   * Um só motor: no telemóvel a música toca no leitor da WebView, igual ao site.
-   * O motor nativo ficava calado com as faixas do catálogo e, ao trocar a meio,
-   * chegava a tocar em duplicado com a interface parada. Fica desligado.
+   * No telemóvel manda o motor nativo (ExoPlayer), que é o único que toca com a
+   * app em segundo plano e o ecrã bloqueado. "motorWeb" fica sempre desligado:
+   * serve só para o caminho do site, onde não há motor nativo.
    */
-  const [motorWeb] = useState(nativePlatform)
-  const motorWebRef = useRef(nativePlatform)
+  const [motorWeb] = useState(false)
+  const motorWebRef = useRef(false)
   const addRecentRef = useRef<(id: string) => void>(() => {})
 
   const [stageEl, setStageEl] = useState<HTMLElement | null>(null)
@@ -1003,29 +1003,51 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (loaded && loaded !== currentId) void dropNativeAsset(loaded)
   }, [currentId, nativePlatform, dropNativeAsset])
 
-  // Enquanto toca: amostra periódica do player único (diagnóstico no telemóvel).
+  // Barra e estado do motor nativo por amostragem: os eventos "currentTime" do
+  // plugin chegavam tarde ou não chegavam (interface parada com música a tocar),
+  // por isso é a app que pergunta a posição ao player, duas vezes por segundo.
   useEffect(() => {
-    if (!nativePlatform || motorWeb || !isPlaying || usesIframe) return
-    let ticks = 0
+    if (!nativePlatform || motorWeb || usesIframe) return
+    let vivo = true
+    let voltas = 0
     const timer = window.setInterval(() => {
-      ticks += 1
       const assetId = nativeLoadedRef.current
-      if (!assetId || ticks % 3 !== 0) return
+      if (!assetId) return
+      voltas += 1
       void NativeAudio.getPlaybackState({ assetId })
-        .then((snapshot) =>
-          logNative(
-            'info',
-            `amostra · ${secsText(snapshot.currentTime)}/${secsText(snapshot.duration)} · ${
-              snapshot.isPlaying ? 'a tocar' : 'parado'
-            }`,
-          ),
-        )
-        .catch((error: unknown) =>
-          logNative('error', `amostra → ${error instanceof Error ? error.message : String(error)}`),
-        )
-    }, 5000)
-    return () => window.clearInterval(timer)
-  }, [nativePlatform, isPlaying, usesIframe, motorWeb])
+        .then((snapshot) => {
+          if (!vivo) return
+          if (typeof snapshot.currentTime === 'number') {
+            setCurrentTime(snapshot.currentTime)
+            if (snapshot.currentTime > 0.5) lastTickRef.current = Date.now()
+          }
+          const total = snapshot.duration
+          if (typeof total === 'number' && total > 0) {
+            nativeDurationRef.current = total
+            setDuration((anterior) => (Math.abs(anterior - total) < 1 ? anterior : total))
+          }
+          // Só o motor sabe se está a tocar: com a música em pausa pelo sistema
+          // (chamada, auscultadores) a interface tem de acompanhar.
+          if (typeof snapshot.isPlaying === 'boolean') setIsPlaying(snapshot.isPlaying)
+          if (voltas % 20 === 0) {
+            logNative(
+              'info',
+              `amostra · ${secsText(snapshot.currentTime)}/${secsText(snapshot.duration)} · ${
+                snapshot.isPlaying ? 'a tocar' : 'parado'
+              }`,
+            )
+          }
+        })
+        .catch((error: unknown) => {
+          if (!vivo) return
+          logNative('error', `amostra → ${error instanceof Error ? error.message : String(error)}`)
+        })
+    }, 500)
+    return () => {
+      vivo = false
+      window.clearInterval(timer)
+    }
+  }, [nativePlatform, motorWeb, usesIframe, currentId])
 
   // Se a faixa deixou de tocar no iframe (áudio resolvido ou outra faixa), o vídeo tem de calar.
   useEffect(() => {

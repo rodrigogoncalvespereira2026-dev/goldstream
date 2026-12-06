@@ -1,7 +1,7 @@
 {
-  "versao": "1.0.19",
-  "codigo": 22,
+  "versao": "1.0.20",
+  "codigo": 23,
   "novidades": [
-    "Volta ao arranque da versão anterior."
+    "A música volta a tocar em segundo plano e com o ecrã bloqueado; a barra anda pelo motor do telemóvel."
   ]
 }
