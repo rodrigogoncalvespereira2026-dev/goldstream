@@ -301,10 +301,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const ytAudioPending = Boolean(
     isYouTube && current && !ytAudioSrc && !ytAudioFailed[current.id] && !nativePlatform,
   )
-  // As faixas do YouTube tocam no player do YouTube dentro da app, também no
-  // telemóvel: é a via que toca sempre (a extração de áudio falha em quase todas as
-  // músicas). No telemóvel o ExoPlayer fica para as outras faixas.
-  const usesIframe = Boolean(isYouTube && !ytAudioSrc && !ytAudioPending)
+  /**
+   * No telemóvel as faixas do YouTube tocam no player embutido enquanto a app
+   * está à vista (é a via que toca sempre). Quando sais da app, a reprodução
+   * passa para o leitor da app, que é o único que continua com o ecrã bloqueado,
+   * e volta ao embutido quando regressas.
+   */
+  const [audioDoYoutube, setAudioDoYoutube] = useState(false)
+  const audioDoYoutubeRef = useRef(false)
+  audioDoYoutubeRef.current = audioDoYoutube
+  const retomarRef = useRef(0)
+  const retomarYtRef = useRef<number | null>(null)
+  const usesIframe = Boolean(
+    isYouTube && (nativePlatform ? !audioDoYoutube : !ytAudioSrc && !ytAudioPending),
+  )
 
   const stateRef = useRef({ order, pos, repeat })
   stateRef.current = { order, pos, repeat }
@@ -509,6 +519,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setCurrentTime(time)
     }
     const onMeta = () => {
+      // A troca de motor não recomeça a música: retoma onde ia.
+      const retomar = retomarRef.current
+      if (retomar > 1) {
+        retomarRef.current = 0
+        try {
+          audio.currentTime = retomar
+        } catch {
+          /* ainda sem metadados */
+        }
+      }
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         const total = audio.duration
         setDuration(total)
@@ -1018,7 +1038,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // Segundo plano: enquanto há música a tocar, um serviço em primeiro plano
   // impede o Android de congelar a app e de cortar o áudio.
   useEffect(() => {
-    manterMusicaViva(nativePlatform && isPlaying && !usesIframe)
+    manterMusicaViva(nativePlatform && isPlaying)
   }, [nativePlatform, isPlaying, usesIframe])
 
   // Barra e estado do motor nativo por amostragem: os eventos "currentTime" do
@@ -1066,6 +1086,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       window.clearInterval(timer)
     }
   }, [nativePlatform, motorWeb, usesIframe, currentId])
+
+  // Ao voltar ao player embutido, retoma no ponto em que a música ia.
+  useEffect(() => {
+    if (!usesIframe) return
+    const retomar = retomarYtRef.current
+    if (retomar == null) return
+    retomarYtRef.current = null
+    const player = ytPlayerRef.current
+    try {
+      player?.seekTo?.(retomar, true)
+      if (isPlayingRef.current) player?.playVideo?.()
+    } catch {
+      /* player ainda não existe */
+    }
+  }, [usesIframe])
 
   // Se a faixa deixou de tocar no iframe (áudio resolvido ou outra faixa), o vídeo tem de calar.
   useEffect(() => {
@@ -1259,10 +1294,51 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [isPlaying, usesIframe, stageEl])
 
+  // No telemóvel o áudio direto é preparado em segundo plano, sem atrasar o
+  // player do YouTube: é ele que permite a música continuar fora da app.
+  useEffect(() => {
+    if (!nativePlatform) return
+    if (current?.provider !== 'youtube' || !current.videoId) return
+    const videoId = current.videoId
+    const id = current.id
+    if (ytAudio[id] || ytAudioFailed[id]) return
+    let cancelado = false
+    void resolveYouTubeAudio(videoId)
+      .then((url) => {
+        if (cancelado) return
+        if (url) setYtAudio((prev) => (prev[id] ? prev : { ...prev, [id]: url }))
+        else setYtAudioFailed((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+      })
+      .catch(() => {
+        if (!cancelado) setYtAudioFailed((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+      })
+    return () => {
+      cancelado = true
+    }
+  }, [nativePlatform, current, ytAudio, ytAudioFailed])
+
+  // Troca de motor quando a app sai e volta: o player embutido cala-se sozinho
+  // em segundo plano; o leitor da app continua com o ecrã bloqueado.
+  useEffect(() => {
+    if (!nativePlatform) return
+    const aoMudar = () => {
+      const faixa = currentRef.current
+      if (!faixa || faixa.provider !== 'youtube') return
+      if (document.visibilityState === 'hidden') {
+        if (!ytAudioRef.current[faixa.id]) return
+        retomarRef.current = currentTimeRef.current
+        setAudioDoYoutube(true)
+      } else if (audioDoYoutubeRef.current) {
+        retomarYtRef.current = currentTimeRef.current
+        setAudioDoYoutube(false)
+      }
+    }
+    document.addEventListener('visibilitychange', aoMudar)
+    return () => document.removeEventListener('visibilitychange', aoMudar)
+  }, [nativePlatform])
+
   // Faixas do YouTube: resolve o áudio direto para continuarem a tocar fora da app.
   useEffect(() => {
-    // No telemóvel não se tenta extrair: a faixa toca no player do YouTube e uma
-    // extração a meio só faria a música recomeçar do zero.
     if (nativePlatform) return
     if (current?.provider !== 'youtube' || !current.videoId) return
     const videoId = current.videoId
