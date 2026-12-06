@@ -328,6 +328,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   isPlayingRef.current = isPlaying
   const currentTimeRef = useRef(currentTime)
   currentTimeRef.current = currentTime
+  /** Duração que o leitor conhece da faixa atual (o cartão do sistema precisa dela). */
+  const durationRef = useRef(duration)
+  durationRef.current = duration
+  /** Envia a faixa atual para o cartão do sistema (o pulso nativo também o chama). */
+  const enviarBarraRef = useRef<() => void>(() => {})
   const usesIframeRef = useRef(usesIframe)
   usesIframeRef.current = usesIframe
   const endedRef = useRef<() => void>(() => {})
@@ -1695,20 +1700,34 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [current, isPlaying])
 
   // Cartão do sistema (ecrã bloqueado e aviso): título, artista, capa e tempo.
+  // Muda logo com a faixa e é refrescado a cada 2 s: sem isto o cartão ficava
+  // preso na música que estava a tocar quando a app foi para segundo plano.
   useEffect(() => {
-    if (!nativePlatform || !current) return
-    mostrarNaBarra({
-      title: current.title,
-      artist: current.artist,
-      album: current.albumTitle,
-      cover: new URL(current.cover, window.location.origin).href,
-      playing: isPlaying,
-      position: Math.floor(currentTimeRef.current ?? 0),
-      duration: Math.floor(
-        nativeDurationRef.current || durations[current.id] || current.duration || 0,
-      ),
-    })
-  }, [nativePlatform, current, isPlaying, durations])
+    if (!nativePlatform) return
+    const enviar = () => {
+      const faixa = currentRef.current
+      if (!faixa) return
+      mostrarNaBarra({
+        title: faixa.title,
+        artist: faixa.artist,
+        album: faixa.albumTitle,
+        cover: new URL(faixa.cover, window.location.origin).href,
+        playing: isPlayingRef.current,
+        position: Math.floor(currentTimeRef.current ?? 0),
+        // A duração do leitor vem primeiro: nas faixas do YouTube as outras
+        // fontes não a têm e o cartão mostrava "--:--".
+        duration: Math.floor(
+          durationRef.current || nativeDurationRef.current || durationsRef.current[faixa.id] || faixa.duration || 0,
+        ),
+      })
+    }
+    enviar()
+    // Em segundo plano o Android trava os temporizadores da página: o pulso
+    // nativo chama o mesmo envio, por isso o cartão não fica parado.
+    enviarBarraRef.current = enviar
+    const timer = window.setInterval(enviar, 2000)
+    return () => window.clearInterval(timer)
+  }, [nativePlatform, current, isPlaying])
 
   // Os botões do cartão do sistema mexem no mesmo estado dos botões da app.
   useEffect(() => {
@@ -1870,6 +1889,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const avancarNoFimRef = useRef<{ id: string | null; at: number }>({ id: null, at: 0 })
   const empurroesRef = useRef<{ id: string | null; n: number }>({ id: null, n: 0 })
   const pulso = useCallback(() => {
+    // O pulso é a única coisa que corre com a app fora: aproveita-se para manter
+    // o cartão do sistema com o tempo e a música certos.
+    enviarBarraRef.current()
     const audio = audioRef.current
     if (audio && audio.getAttribute('src') && !usesIframeRef.current) {
       if (!intentRef.current.play) return

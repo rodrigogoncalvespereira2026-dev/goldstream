@@ -42,6 +42,9 @@ public class PlaybackService extends Service {
     private static volatile PlaybackService instancia;
     static volatile Ouvinte ouvinte;
 
+    /** Faixa que chegou antes de o serviço existir (aplicada logo no onCreate). */
+    private static volatile String[] pendente;
+
     /**
      * Página da app. Fora do primeiro plano o Android estrangula o JavaScript e
      * o fim da faixa podia não chegar à app: o serviço acorda-a com um pulso.
@@ -55,6 +58,34 @@ public class PlaybackService extends Service {
 
     static void soltarVista(WebView velha) {
         if (vista == velha) vista = null;
+    }
+
+    /** Guarda a faixa para o serviço aplicar assim que arrancar. */
+    static void guardar(String t, String a, String al, String c, boolean toca, long pos, long dur) {
+        pendente = new String[] {
+                t == null ? "" : t,
+                a == null ? "" : a,
+                al == null ? "" : al,
+                c == null ? "" : c,
+                String.valueOf(toca),
+                String.valueOf(pos),
+                String.valueOf(dur)
+        };
+    }
+
+    private void aplicarPendente() {
+        String[] faixa = pendente;
+        if (faixa == null) return;
+        pendente = null;
+        try {
+            atualizar(
+                    faixa[0], faixa[1], faixa[2], faixa[3],
+                    Boolean.parseBoolean(faixa[4]),
+                    Long.parseLong(faixa[5]),
+                    Long.parseLong(faixa[6]));
+        } catch (Exception ignorada) {
+            // Valores inválidos: fica o que já estava no cartão.
+        }
     }
 
     private MediaSession sessao;
@@ -138,6 +169,7 @@ public class PlaybackService extends Service {
         });
         sessao.setActive(true);
         publicar();
+        aplicarPendente();
 
         relogio = new Handler(Looper.getMainLooper());
         relogio.postDelayed(pulso, PULSO_MS);
@@ -146,6 +178,7 @@ public class PlaybackService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         publicar();
+        aplicarPendente();
         return START_STICKY;
     }
 

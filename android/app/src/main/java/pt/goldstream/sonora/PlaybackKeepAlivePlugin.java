@@ -48,7 +48,12 @@ public class PlaybackKeepAlivePlugin extends Plugin {
         try {
             PlaybackService.ouvinte = this::devolverAcao;
             entregarPagina();
-            arrancarServico();
+            try {
+                arrancarServico();
+            } catch (Exception ignorada) {
+                // Em segundo plano o Android pode recusar; o serviço que já
+                // existir continua a tocar e a próxima atualização trata do resto.
+            }
             call.resolve();
         } catch (Exception falha) {
             call.reject("Não consegui manter a música em segundo plano", falha);
@@ -60,7 +65,6 @@ public class PlaybackKeepAlivePlugin extends Plugin {
         try {
             PlaybackService.ouvinte = this::devolverAcao;
             entregarPagina();
-            arrancarServico();
             String titulo = call.getString("title", "");
             String artista = call.getString("artist", "");
             String album = call.getString("album", "");
@@ -70,7 +74,19 @@ public class PlaybackKeepAlivePlugin extends Plugin {
             long duracao = call.getInt("duration", 0) == null ? 0 : call.getInt("duration", 0);
             PlaybackService servico = PlaybackService.obter();
             if (servico != null) {
+                // Com o serviço já vivo a atualização faz-se diretamente. Antes
+                // tentava-se sempre arrancá-lo e, em segundo plano, o Android
+                // recusa isso: a exceção deitava fora a faixa nova e o cartão
+                // ficava preso na música anterior.
                 servico.atualizar(titulo, artista, album, capa, aTocar, posicao, duracao);
+            } else {
+                PlaybackService.guardar(titulo, artista, album, capa, aTocar, posicao, duracao);
+                try {
+                    arrancarServico();
+                } catch (Exception ignorada) {
+                    // Sem permissão para arrancar agora: o serviço aplica o que
+                    // ficou guardado quando voltar a existir.
+                }
             }
             call.resolve();
         } catch (Exception falha) {

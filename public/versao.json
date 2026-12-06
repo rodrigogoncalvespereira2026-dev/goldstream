@@ -1,8 +1,8 @@
 {
-  "versao": "1.0.23",
-  "codigo": 26,
+  "versao": "1.0.24",
+  "codigo": 27,
   "novidades": [
-    "Fora da app a música já passa sozinha para a faixa seguinte quando acaba.",
-    "As músicas do YouTube não voltam ao player embutido quando sais da app."
+    "O cartão da música (ecrã bloqueado e aviso) passa a acompanhar a faixa: nome, capa e tempo mudam sozinhos.",
+    "As músicas do YouTube já mostram a duração no cartão em vez de --:--."
   ]
 }
