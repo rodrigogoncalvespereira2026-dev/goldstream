@@ -235,15 +235,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
    */
   const [nativeReady, setNativeReady] = useState(!nativePlatform)
   /**
-   * O motor nativo às vezes aceita a faixa e não toca nada (acontece com faixas
-   * do catálogo). Nesse caso a app passa a tocar pelo <audio> da WebView — o
-   * mesmo motor do site, que toca sempre — em vez de ficar em silêncio.
+   * Um só motor: no telemóvel a música toca no leitor da WebView, igual ao site.
+   * O motor nativo ficava calado com as faixas do catálogo e, ao trocar a meio,
+   * chegava a tocar em duplicado com a interface parada. Fica desligado.
    */
-  const [motorWeb, setMotorWeb] = useState(false)
-  const motorWebRef = useRef(false)
-  useEffect(() => {
-    motorWebRef.current = motorWeb
-  }, [motorWeb])
+  const [motorWeb] = useState(nativePlatform)
+  const motorWebRef = useRef(nativePlatform)
   const addRecentRef = useRef<(id: string) => void>(() => {})
 
   const [stageEl, setStageEl] = useState<HTMLElement | null>(null)
@@ -913,17 +910,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             .catch(() => false)
         }
         if (!started) logNative('error', `play desistiu · ${track.title}`)
-        if (started) {
-          const arranqueEm = Date.now()
-          window.setTimeout(() => {
-            if (motorWebRef.current || cancelled) return
-            if (nativeLoadedRef.current !== track.id) return
-            if (lastTickRef.current >= arranqueEm) return
-            logNative('error', `sem som em 3 s · ${track.title} → leitor da app`)
-            setMotorWeb(true)
-            setPlayerNotice({ message: 'A tocar pelo leitor da app.' })
-          }, 3000)
-        }
         // O volume do utilizador não viaja com a faixa: aplica-se ao player novo.
         if (started) {
           void NativeAudio.setVolume({
