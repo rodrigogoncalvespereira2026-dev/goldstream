@@ -7211,3 +7211,15 @@ img {
   color: var(--muted);
   font-size: 11px;
 }
+
+/* ---------------- Teclado do telemóvel aberto ---------------- */
+
+/* Com o teclado aberto o ecrã fica mais baixo e a barra de abas subia para cima
+   dele. Sai de cena enquanto se escreve: fica o conteúdo e o player. */
+html.teclado-aberto {
+  --mobile-nav-h: 0px;
+}
+
+html.teclado-aberto .mobile-nav {
+  display: none;
+}
