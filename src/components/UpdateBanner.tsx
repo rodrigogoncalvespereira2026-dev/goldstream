@@ -24,11 +24,14 @@ export function UpdateBanner() {
   const [erro, setErro] = useState('')
 
   const procurar = useCallback(async () => {
-    if (!isAppEmpacotada()) return
-    // Espera pela versão do APK: sem ela a comparação usaria a versão do site.
+    // No APK comparamos a versão instalada com a publicada. No site (browser) não
+    // há versão instalada: mostramos a atualização a quem visita, para que possa
+    // ver e instalar a app.
     await carregarVersaoNativa()
     const publicada = await versaoPublicada()
-    if (haVersaoNova(publicada)) setNova(publicada)
+    if (!publicada) return
+    if (isAppEmpacotada() && !haVersaoNova(publicada)) return
+    setNova(publicada)
   }, [])
 
   useEffect(() => {
@@ -56,6 +59,8 @@ export function UpdateBanner() {
     setAInstalar(true)
     try {
       await instalarAtualizacao()
+      // Depois de atualizar a caixa desaparece.
+      setDispensada(nova.codigo)
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Não consegui atualizar agora.')
     } finally {
