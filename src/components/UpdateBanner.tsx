@@ -93,12 +93,14 @@ export function UpdateBanner() {
 
         <div className="update-card" id="updateCard">
           <div className="update-version-info">
+            {isAppEmpacotada() && (
+              <div className="update-version-box">
+                <small>Versão instalada</small>
+                <strong>{instalada.nome}</strong>
+              </div>
+            )}
             <div className="update-version-box">
-              <small>Versão instalada</small>
-              <strong>{instalada.nome}</strong>
-            </div>
-            <div className="update-version-box">
-              <small>Nova versão</small>
+              <small>{isAppEmpacotada() ? 'Nova versão' : 'Versão publicada'}</small>
               <strong>{nova.versao}</strong>
             </div>
           </div>
@@ -117,7 +119,7 @@ export function UpdateBanner() {
             onClick={instalar}
             disabled={aInstalar}
           >
-            {aInstalar ? 'A instalar…' : '⬇ Atualizar agora'}
+            {aInstalar ? 'A instalar…' : isAppEmpacotada() ? '⬇ Atualizar agora' : '⬇ Descarregar APK'}
           </button>
 
           {aInstalar && (
