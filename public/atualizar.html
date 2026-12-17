@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Stream — Atualização</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 50% 35%, #302000 0%, #100c04 38%, #050505 75%);
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 25px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 190, 0, .018) 4px
+    );
+    pointer-events: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: appear 1s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.logo {
+    width: 135px;
+    height: 135px;
+    margin: 0 auto 30px;
+    border-radius: 32px;
+    border: 2px solid #ffc52b;
+    background: linear-gradient(145deg, #302000, #050505);
+    box-shadow: 0 0 35px #ffb90055,
+                inset 0 0 25px #ffbd1822;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 70px;
+    color: #ffca35;
+    animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 20px #ffb90033; }
+    to { box-shadow: 0 0 55px #ffb90099; }
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.gold {
+    color: #ffc52b;
+}
+
+.description {
+    color: #aaa;
+    line-height: 1.6;
+    margin-bottom: 35px;
+}
+
+.card {
+    background: linear-gradient(145deg, #17130b, #0b0b0b);
+    border: 1px solid #59451a;
+    border-radius: 20px;
+    padding: 27px;
+    text-align: left;
+    box-shadow: 0 15px 50px #0008;
+}
+
+.version-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.version-box {
+    flex: 1;
+    background: #ffffff08;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #ffffff12;
+}
+
+.version-box small {
+    display: block;
+    color: #999;
+    margin-bottom: 9px;
+}
+
+.version-box strong {
+    color: #ffc52b;
+    font-size: 20px;
+}
+
+h3 {
+    font-size: 16px;
+    margin-bottom: 17px;
+}
+
+.features {
+    list-style: none;
+    margin-bottom: 25px;
+}
+
+.features li {
+    color: #ccc;
+    margin: 13px 0;
+    font-size: 14px;
+}
+
+.features li::before {
+    content: "✦";
+    color: #ffc52b;
+    margin-right: 12px;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #e99b00, #ffdb61);
+    color: #171000;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px #ffbd3866;
+}
+
+footer {
+    color: #665c45;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media(max-width: 480px) {
+    h1 { font-size: 25px; }
+    .logo { width: 110px; height: 110px; font-size: 55px; }
+    .card { padding: 20px; }
+    .version-box strong { font-size: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">♫</div>
+
+    <h1>Golden <span class="gold">Stream</span></h1>
+
+    <p class="description">
+        Mantém a tua experiência musical sempre atualizada.
+        Descobre as novidades da versão mais recente e instala a app.
+    </p>
+
+    <div class="card">
+
+        <div class="version-info">
+
+            <div class="version-box">
+                <small>Versão publicada</small>
+                <strong id="newVersion">1.0.24</strong>
+            </div>
+
+            <div class="version-box">
+                <small>Código</small>
+                <strong id="newCode">27</strong>
+            </div>
+
+        </div>
+
+        <h3>✦ Novidades desta atualização</h3>
+
+        <ul class="features" id="features">
+            <li>O cartão da música (ecrã bloqueado e aviso) passa a acompanhar a faixa: nome, capa e tempo mudam sozinhos.</li>
+            <li>As músicas do YouTube já mostram a duração no cartão em vez de --:--.</li>
+        </ul>
+
+        <button id="downloadButton" onclick="downloadApk()">
+            ⬇ Descarregar APK
+        </button>
+
+    </div>
+
+    <footer>
+        GOLDEN STREAM © 2026 — Todos os direitos reservados
+    </footer>
+
+</div>
+
+<script>
+const APK_URL = "https://goldstream-uzxb.onrender.com/goldenstream.apk";
+
+function downloadApk() {
+    window.location.href = APK_URL + "?v=" + Date.now();
+}
+</script>
+
+</body>
+</html>
