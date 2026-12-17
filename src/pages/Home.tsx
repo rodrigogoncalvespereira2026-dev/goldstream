@@ -1,4 +1,5 @@
-import { ALBUMS, PLAYLISTS, getAlbum, getTrack } from '../lib/catalog'
+import { ALBUMS, GENRES, PLAYLISTS, getAlbum, getTrack } from '../lib/catalog'
+import { useGeneros } from '../lib/generos'
 import { AlbumCard, PlaylistCard, Section } from '../components/Cards'
 import { CoverImage } from '../components/CoverImage'
 import { HeartIcon, PlayIcon } from '../components/Icons'
@@ -20,6 +21,8 @@ const THEMES = [
 
 export function Home({ navigate }: { navigate: Navigate }) {
   const { recent, liked, playQueue } = usePlayer()
+  const generos = useGeneros()
+  const generosEscolhidos = GENRES.filter((genre) => generos.includes(genre.name))
 
   const recentAlbums = []
   const seen = new Set<string>()
@@ -99,6 +102,28 @@ export function Home({ navigate }: { navigate: Navigate }) {
           </div>
         ))}
       </div>
+
+      {generosEscolhidos.length > 0 && (
+        <Section title="Os teus géneros" note="Escolhidos por ti">
+          <div className="theme-grid">
+            {generosEscolhidos.map((genre) => (
+              <button
+                key={genre.name}
+                type="button"
+                className="theme-card"
+                onClick={() => navigate({ type: 'genre', name: genre.name })}
+              >
+                <span
+                  className="theme-card-mark"
+                  style={{ background: `linear-gradient(135deg, ${genre.from}, ${genre.to})` }}
+                  aria-hidden="true"
+                />
+                <span className="theme-card-name">{genre.name}</span>
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {recentTracks.length > 0 && (
         <Section title="Recentes" note="Voltar a ouvir">

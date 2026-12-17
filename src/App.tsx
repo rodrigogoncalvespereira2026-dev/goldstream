@@ -28,6 +28,7 @@ import {
 } from './lib/analytics'
 import { PrivacyConsent } from './components/PrivacyConsent'
 import { UpdateBanner } from './components/UpdateBanner'
+import { GenreOnboarding } from './components/GenreOnboarding'
 import { GENRES, getAlbum, getPlaylist } from './lib/catalog'
 import { cx } from './lib/format'
 import { vigiarTeclado } from './lib/teclado'
@@ -225,6 +226,7 @@ function Shell() {
       <MobileNav view={view} navigate={navigate} />
       <YouTubeStage />
       <WatchVideo />
+      <GenreOnboarding />
     </div>
   )
 }

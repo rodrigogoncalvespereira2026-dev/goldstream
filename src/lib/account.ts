@@ -37,6 +37,7 @@ const DATA_KEYS = [
   'sonora:player',
   'sonora:mine',
   'sonora:ver-video',
+  'sonora:generos',
   'sonora:np-transparente',
   'sonora:mostrar-tiktok',
   // Pesquisas feitas e coisas tiradas da biblioteca: também são da pessoa, por
