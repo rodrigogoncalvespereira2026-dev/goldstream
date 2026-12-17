@@ -49,6 +49,7 @@ export function UpdateBanner() {
   // "Mais tarde" cala só esta versão: uma ainda mais recente volta a perguntar.
   if (!nova || nova.codigo === dispensada) return null
 
+  const instalada = versaoInstalada()
   const instalar = async () => {
     if (aInstalar) return
     setErro('')
@@ -62,50 +63,83 @@ export function UpdateBanner() {
     }
   }
 
+  const novidades =
+    nova.novidades.length > 0
+      ? nova.novidades
+      : [
+          'Novo design e melhorias visuais.',
+          'Melhor desempenho da aplicação.',
+          'Novas funcionalidades musicais.',
+          'Correção de erros e otimizações.',
+        ]
+
   return (
     <div className="update-dialog-backdrop">
-      <div
-        className="update-dialog"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="update-dialog-title"
-        aria-describedby="update-dialog-copy"
-      >
-        <p className="update-banner-eyebrow">Atualização disponível</p>
-        <h2 className="update-dialog-title" id="update-dialog-title">
-          Versão {nova.versao} pronta a instalar
-        </h2>
-        <p className="update-banner-copy" id="update-dialog-copy">
-          {nova.novidades.length > 0
-            ? `Está na ${versaoInstalada().nome}. O que muda:`
-            : `Está na ${versaoInstalada().nome}. Toca em Atualizar para instalar a versão nova.`}
+      <div className="update-dialog" role="alertdialog" aria-modal="true" aria-labelledby="update-dialog-title">
+        <div className="update-logo">♫</div>
+
+        <h1 className="update-title">
+          Golden <span className="update-gold">Stream</span>
+        </h1>
+
+        <p className="update-description">
+          Mantém a tua experiência musical sempre atualizada. Descobre as novidades da versão mais recente.
         </p>
-        {nova.novidades.length > 0 && (
-          <ul className="update-banner-list">
-            {nova.novidades.map((item) => (
+
+        <div className="update-card" id="updateCard">
+          <div className="update-version-info">
+            <div className="update-version-box">
+              <small>Versão instalada</small>
+              <strong>{instalada.nome}</strong>
+            </div>
+            <div className="update-version-box">
+              <small>Nova versão</small>
+              <strong>{nova.versao}</strong>
+            </div>
+          </div>
+
+          <h3 className="update-features-title">✦ Novidades desta atualização</h3>
+
+          <ul className="update-features">
+            {novidades.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        )}
-        <div className="update-banner-actions">
+
           <button
             type="button"
-            className="connect-button"
+            className="update-button"
             onClick={instalar}
             disabled={aInstalar}
           >
-            {aInstalar ? 'A instalar…' : 'Atualizar'}
+            {aInstalar ? 'A instalar…' : '⬇ Atualizar agora'}
           </button>
-          <button
-            type="button"
-            className="ghost-button"
-            onClick={() => setDispensada(nova.codigo)}
-            disabled={aInstalar}
-          >
-            Mais tarde
-          </button>
+
+          {aInstalar && (
+            <div className="update-progress-area">
+              <div className="update-progress-info">
+                <span>A instalar…</span>
+                <span>…</span>
+              </div>
+              <div className="update-progress-bar">
+                <div className="update-progress-fill update-progress-indeterminate" />
+              </div>
+              <div className="update-status">A preparar a atualização…</div>
+            </div>
+          )}
+
+          {!aInstalar && (
+            <button
+              type="button"
+              className="update-later"
+              onClick={() => setDispensada(nova.codigo)}
+            >
+              Mais tarde
+            </button>
+          )}
+
+          {erro && <p className="update-error">{erro}</p>}
         </div>
-        {erro && <p className="update-banner-error">{erro}</p>}
       </div>
     </div>
   )
