@@ -38,6 +38,7 @@ import { accentById, useAccent } from '../lib/theme'
 import { useVideoAtivo } from '../lib/videoOpcao'
 import { useNpTransparente } from '../lib/npTransparente'
 import { useProfile } from '../lib/profile'
+import { AJUDANTES } from '../lib/ajudantes'
 import { cx } from '../lib/format'
 import type { Navigate } from '../lib/nav'
 
@@ -49,7 +50,15 @@ const normalizar = (texto: string): string =>
     .toLowerCase()
     .trim()
 
-type IdSecao = 'conta' | 'aparencia' | 'reproducao' | 'privacidade' | 'app' | 'admin' | 'sobre'
+type IdSecao =
+  | 'conta'
+  | 'aparencia'
+  | 'reproducao'
+  | 'privacidade'
+  | 'ajudantes'
+  | 'app'
+  | 'admin'
+  | 'sobre'
 
 type Linha = {
   id: IdSecao
@@ -65,6 +74,7 @@ const TITULOS: Record<IdSecao, string> = {
   aparencia: 'Aparência',
   reproducao: 'Reprodução',
   privacidade: 'Privacidade e dados',
+  ajudantes: 'Ajudantes',
   app: 'App',
   admin: 'Administração',
   sobre: 'Sobre',
@@ -75,6 +85,7 @@ const DESCRICOES: Record<IdSecao, string> = {
   aparencia: 'Fundo e cores da app.',
   reproducao: 'Vídeo, links e como as músicas tocam.',
   privacidade: 'O que a app pode partilhar e guardar.',
+  ajudantes: 'Ajudantes que respondem às dúvidas sobre a app.',
   app: 'Atualizações, conteúdo e diagnóstico.',
   admin: 'Números da app, só para a tua conta.',
   sobre: 'Versão e informação da app.',
@@ -290,6 +301,13 @@ export function Settings({
       termos: 'privacidade dados analytics retargeting pixels',
     },
     {
+      id: 'ajudantes',
+      titulo: 'Ajudantes',
+      valor: 'Nota, Fones e Pilha',
+      icone: <SparkleIcon size={19} />,
+      termos: 'ajudantes ajuda ia nota fones pilha re mi fa gemeas',
+    },
+    {
       id: 'app',
       titulo: 'App',
       valor: `Versão ${versaoInstalada().nome}`,
@@ -319,7 +337,7 @@ export function Settings({
   const porId = new Map(linhas.map((linha) => [linha.id, linha]))
   const grupos: IdSecao[][] = [
     ['conta'],
-    ['aparencia', 'reproducao', 'privacidade'],
+    ['aparencia', 'reproducao', 'privacidade', 'ajudantes'],
     ['app', 'admin', 'sobre'],
   ]
 
@@ -336,6 +354,7 @@ export function Settings({
     { rotulo: 'Tocar por link', secao: 'reproducao', termos: 'tiktok link youtube colar' },
     { rotulo: 'Analytics de utilização', secao: 'privacidade', termos: 'analytics estatisticas dados' },
     { rotulo: 'Retargeting e pixels', secao: 'privacidade', termos: 'retargeting pixels publicidade' },
+    { rotulo: 'Ajudantes de ajuda', secao: 'ajudantes', termos: 'ajudantes ajuda ia nota fones pilha' },
     { rotulo: 'Verificar atualização', secao: 'app', termos: 'atualizar versao update' },
     { rotulo: 'Baixar o APK', secao: 'app', termos: 'apk download instalar' },
     { rotulo: 'Recarregar conteúdo', secao: 'app', termos: 'recarregar conteudo catalogo' },
@@ -539,6 +558,38 @@ export function Settings({
                   'Retargeting e pixels',
                 )}
               />
+            </div>
+          </>
+        )
+
+      case 'ajudantes':
+        return (
+          <>
+            <p className="settings-hint">
+              Os ajudantes respondem às tuas dúvidas sobre a app. Escolhe um para abrir a página
+              dele e falar como num chat.
+            </p>
+            <div className="settings-group">
+              {AJUDANTES.map((ajudante) => (
+                <button
+                  key={ajudante.id}
+                  type="button"
+                  className="settings-row"
+                  onClick={() => navigate({ type: 'ajudante', id: ajudante.id })}
+                >
+                  <span
+                    className="settings-row-icon is-ajudante"
+                    style={{ background: ajudante.cor }}
+                    aria-hidden="true"
+                  >
+                    {ajudante.emoji}
+                  </span>
+                  <span className="settings-row-text">
+                    <strong>{ajudante.nome}</strong>
+                    <small>{ajudante.papel}</small>
+                  </span>
+                </button>
+              ))}
             </div>
           </>
         )

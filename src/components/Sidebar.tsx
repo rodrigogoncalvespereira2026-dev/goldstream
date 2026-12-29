@@ -66,7 +66,7 @@ export function Sidebar({ view, navigate }: SidebarProps) {
           </button>
           <button
             type="button"
-            className={cx('nav-item', view.type === 'settings' && 'is-active')}
+            className={cx('nav-item', (view.type === 'settings' || view.type === 'ajudante') && 'is-active')}
             onClick={() => navigate({ type: 'settings' })}
           >
             <SettingsIcon size={25} />

@@ -19,6 +19,8 @@ import { applyAccent, useAccent } from './lib/theme'
 import { Collection } from './pages/Collection'
 import { Auth } from './pages/Auth'
 import { Admin } from './pages/Admin'
+import { Ajudante } from './pages/Ajudante'
+import { getAjudante } from './lib/ajudantes'
 import { saveAccountData, useAccount } from './lib/account'
 import { PlayerProvider, usePlayer } from './lib/player'
 import {
@@ -159,6 +161,8 @@ function Shell() {
         )
       case 'admin':
         return <Admin navigate={navigate} />
+      case 'ajudante':
+        return <Ajudante key={view.id} id={view.id} navigate={navigate} />
       case 'profile':
         return <Profile navigate={navigate} />
       case 'backgrounds':
@@ -214,8 +218,16 @@ function Shell() {
                   ? { valor: procuraDefinicoes, aoMudar: setProcuraDefinicoes }
                   : undefined
               }
-              ocultarBusca={view.type === 'settings' && Boolean(view.id)}
-              titulo={view.type === 'settings' ? tituloDaSecao(view.id) : undefined}
+              ocultarBusca={
+                (view.type === 'settings' && Boolean(view.id)) || view.type === 'ajudante'
+              }
+              titulo={
+                view.type === 'settings'
+                  ? tituloDaSecao(view.id)
+                  : view.type === 'ajudante'
+                    ? getAjudante(view.id)?.nome
+                    : undefined
+              }
             />
             <div className="page">{content}</div>
           </div>

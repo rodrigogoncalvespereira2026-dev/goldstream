@@ -116,12 +116,12 @@ export function MobileNav({ view, navigate }: MobileNavProps) {
       </button>
       <button
         type="button"
-        className={cx(view.type === 'settings' && 'is-active')}
+        className={cx((view.type === 'settings' || view.type === 'ajudante') && 'is-active')}
         onClick={() => navigate({ type: 'settings' })}
         aria-label="Definições"
-        aria-current={view.type === 'settings' ? 'page' : undefined}
+        aria-current={view.type === 'settings' || view.type === 'ajudante' ? 'page' : undefined}
       >
-        <MobileNavIcon name="settings" active={view.type === 'settings'} />
+        <MobileNavIcon name="settings" active={view.type === 'settings' || view.type === 'ajudante'} />
         <span>Definições</span>
       </button>
     </nav>

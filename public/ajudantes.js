@@ -88,6 +88,13 @@ R.innerHTML=`<style>
 .b{position:fixed;left:12px;right:12px;max-width:320px;margin:auto;bottom:${FUNDO}px;background:#fff;color:#1b1430;border-radius:18px;padding:14px;font:15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #0008;z-index:10000}
 .b[hidden]{display:none}.b b{display:block}
 .b button{display:block;width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:#eee8ff;color:#1b1430;font:inherit;text-align:left}
+.b .conv{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 2px;text-align:left}
+.b .msg{padding:7px 9px;border-radius:10px;font-size:13.5px;line-height:1.35;max-width:88%}
+.b .msg.a{align-self:flex-start;background:#f1ecff}
+.b .msg.u{align-self:flex-end;background:#ffe6a3}
+.b .p{display:flex;gap:6px;margin-top:8px}
+.b .p input{flex:1;min-width:0;padding:8px 9px;border:1px solid #d9d2ee;border-radius:10px;font:inherit;font-size:13px}
+.b .p button{width:auto;margin:0;padding:8px 12px;border-radius:10px;background:#ffc933;font-weight:700;text-align:center}
 .b .x{position:absolute;top:4px;right:6px;width:30px;margin:0;background:none;text-align:center}
 .z{position:fixed;left:10px;bottom:${FUNDO}px;width:44px;height:44px;border-radius:50%;border:0;background:#fffd;font-size:20px;z-index:9999}.z.s{left:62px}
 </style><div class="b" hidden></div><button class="z s" aria-label="Ligar ou desligar as vozes">🔊</button><button class="z" aria-label="Sossegar ou acordar os ajudantes">💤</button>`;
@@ -144,7 +151,7 @@ function passo(t){
  });
  requestAnimationFrame(passo);
 }
-let som=true,fala=null;const voz='speechSynthesis' in window;
+let som=true,fala=null,conversa=[];const voz='speechSynthesis' in window;
 if(voz)speechSynthesis.getVoices();
 function calar(){fala=null;if(voz)speechSynthesis.cancel()}
 function falar(id,texto){
@@ -157,17 +164,65 @@ function falar(id,texto){
  u.onend=u.onerror=()=>{if(fala===u){fala=null;el.classList.remove('fala')}};
  fala=u;speechSynthesis.speak(u);
 }
-function dizer(id,texto,faq){
- aberto=id;balao.hidden=false;balao.innerHTML='<button class="x" aria-label="Fechar">✕</button><b></b><span></span>';
- balao.querySelector('b').textContent=AJUDA[id].nome;balao.querySelector('.x').onclick=fechar;
- const s=balao.querySelector('span'),el=bichos[id].el;let n=0;
- clearInterval(tFala);lista().forEach(o=>o.el.classList.remove('fala'));el.classList.add('fala');
- tFala=setInterval(()=>{const l=Array.from(texto);s.textContent=l.slice(0,++n).join('');if(n>=l.length){clearInterval(tFala);if(!fala)el.classList.remove('fala')}},28);
- falar(id,texto);
- (faq||[]).forEach(([p,r])=>{const q=document.createElement('button');q.textContent=p;q.onclick=()=>dizer(id,r,faq);balao.appendChild(q)});
+/* Base de ajuda: o ajudante percebe o problema pelas palavras e responde. */
+const RESPOSTAS=[
+ {t:['nao toca','sem som','nao ouve','nao ouco','nao consigo ouvir','silencio','sem audio','volume','mudo'],r:'Vê se tens internet e o volume ligado. Depois vai a Definições → App → "Recarregar conteúdo". Se continuar, fecha e abre a app outra vez.'},
+ {t:['lenta','lento','nao abre','nao carrega','preso','presa','engasga','bloqueia','demora'],r:'Pode estar a acordar o servidor. Espera um minuto e tenta outra vez. Se continuar, recarrega o conteúdo em Definições → App.'},
+ {t:['erro','falha','falhou','avaria','nao funciona','bug','quebrou','deu erro'],r:'Diz-me o que estavas a fazer e a mensagem que apareceu. Entretanto podes tentar recarregar o conteúdo em Definições → App.'},
+ {t:['atualizar','atualizacao','instalar','instalacao','apk','download','baixar','descarregar','versao'],r:'Vai a Definições → App → "Verificar atualização". Se a atualização automática não funcionar, usa "Baixar o APK" e instala o ficheiro no telemóvel.'},
+ {t:['conta','entrar','login','email','password','palavra passe','sessao','terminar sessao','sair'],r:'Confirma o email e a palavra-passe e tenta entrar outra vez. Se a conta continuar a falhar, fecha e abre a app. Podes terminar a sessão em Definições → A tua conta.'},
+ {t:['pagina','site','ecra','tela','branco','preto','nao aparece','nao vejo nada'],r:'Recarrega a página. Se o ecrã ficar em branco ou preto, espera um pouco e tenta outra vez; o servidor pode estar a acordar.'},
+ {t:['auriculares','altifalante','som no telemovel','sem som no computador','silenciado'],r:'Vê o volume do telemóvel e se há auriculares ligados. No navegador, confirma também se o separador não está em silêncio.'},
+ {t:['parou','salta','corta','pausa','para no meio','salta de musica','musica para'],r:'Se a música parar ou saltar, verifica a internet e tenta recarregar o conteúdo em Definições → App. Com pouca rede, espera um pouco e volta a tentar.'},
+ {t:['procurar','pesquisar','buscar','pesquisa','encontrar','nome da musica','nome do artista'],r:'Escreve o nome da música ou do artista no campo de procura, no topo. Os resultados aparecem à medida que escreves.'},
+ {t:['nao encontro','nao acho','nao aparece','sem resultado','nao existe','sem sucesso'],r:'Experimenta escrever só uma parte do nome ou procurar pelo artista. Também podes colar um link do YouTube ou do TikTok em Definições → Reprodução → Tocar por link.'},
+ {t:['voz','falar','microfone','ditar','dizer o nome'],r:'Toca no microfone dentro do campo de procura e diz o nome da música. A app escreve o que ouvires e procura.'},
+ {t:['link','youtube','tiktok','colar','url'],r:'Vai a Definições → Reprodução → Tocar por link. Cola um link do YouTube ou do TikTok e a música começa a tocar.'},
+ {t:['pesquisa nao','resultados','pesquisa lenta'],r:'Vê se tens internet e escreve pelo menos duas letras. Se a pesquisa continuar vazia, tenta recarregar a página.'},
+ {t:['artista','album','albuns','biblioteca','catalogo'],r:'Podes chegar aos artistas e álbuns pela pesquisa e pela Biblioteca. Na pesquisa, escreve o nome do artista ou do álbum.'},
+ {t:['genero','generos','estilos','synthwave'],r:'Os géneros que escolheres ficam em "Os teus géneros", na página inicial. Toca num deles para ouvires músicas desse estilo.'},
+ {t:['como comeco','como uso','como funciona','primeira vez','comecar'],r:'Escolhe uma música na página inicial e toca nela. A barra de baixo leva-te a Início, Buscar, Biblioteca, Curtidas e Definições.'},
+ {t:['quem sao','ajudantes','ajudante','irmas'],r:'Somos os ajudantes da goldenstream: a Nota explica a app, o Fones ajuda a procurar e o Pilha ajuda quando algo falha. As irmãs Ré, Mi, Fá e as Gémeas juntam-se à festa.'},
+ {t:['playlist','playlists','lista de musicas'],r:'Abre a Biblioteca e usa o botão para criar uma playlist. Depois podes acrescentar músicas a essa playlist.'},
+ {t:['curtir','curtidas','coracao','favorito','favoritos'],r:'Toca no coração de uma música para a guardares em Curtidas. Fica na barra de baixo e na tua Biblioteca.'},
+ {t:['fundo','tema','cores','aparencia','transparente','cenario'],r:'Em Definições → Aparência podes mudar o fundo, as cores do tema e ligar o fundo transparente no player.'},
+ {t:['definicoes','opcoes','configuracao','ajustes','menu'],r:'Abre as Definições na barra de baixo. Lá encontras conta, aparência, reprodução, privacidade, atualizações e os ajudantes.'}
+];
+function responder(id,texto){
+ const t=texto.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ let melhor=null,pontos=0;
+ RESPOSTAS.forEach(item=>{let p=0;item.t.forEach(term=>{const n=term.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(t.includes(n))p+=n.includes(' ')?2:1});if(p>pontos){pontos=p;melhor=item.r}});
+ if(melhor)return melhor;
+ return 'Não tenho a certeza de ter percebido. Podes explicar de outra forma? Também podes tocar numa das perguntas aqui em baixo.';
 }
-function abrir(id){dizer(id,AJUDA[id].ola,AJUDA[id].faq)}
-function fechar(){balao.hidden=true;if(aberto)faz(bichos[aberto],'saltar',1000,destino());aberto=null;calar();clearInterval(tFala);lista().forEach(o=>o.el.classList.remove('fala'))}
+function pinta(){
+ if(!aberto)return;
+ const a=AJUDA[aberto];
+ balao.hidden=false;
+ balao.innerHTML='<button class="x" aria-label="Fechar">✕</button><b></b><div class="conv" aria-live="polite"></div><div class="sug"></div><form class="p"><input type="text" placeholder="Escreve o teu problema…" aria-label="Escrever a pergunta" autocomplete="off"><button type="submit">Enviar</button></form>';
+ balao.querySelector('b').textContent=a.nome;balao.querySelector('.x').onclick=fechar;
+ const conv=balao.querySelector('.conv');
+ conversa.forEach(m=>{const d=document.createElement('div');d.className='msg '+m.de;d.textContent=m.texto;conv.appendChild(d)});
+ conv.scrollTop=conv.scrollHeight;
+ const form=balao.querySelector('.p');
+ form.onsubmit=e=>{e.preventDefault();const inp=form.querySelector('input');const q=inp.value.trim();if(!q)return;inp.value='';perguntar(aberto,q)};
+ const sug=balao.querySelector('.sug');
+ (a.faq||[]).forEach(([p])=>{const q=document.createElement('button');q.type='button';q.textContent=p;q.onclick=()=>perguntar(aberto,p);sug.appendChild(q)});
+}
+function perguntar(id,texto){
+ if(!aberto)return;
+ conversa.push({de:'u',texto});
+ const r=responder(id,texto);
+ conversa.push({de:'a',texto:r});
+ pinta();falar(id,r);
+}
+function dizer(id,texto){
+ aberto=id;conversa=[{de:'a',texto}];
+ lista().forEach(o=>o.el.classList.remove('fala'));
+ pinta();falar(id,texto);
+}
+function abrir(id){dizer(id,AJUDA[id].ola)}
+function fechar(){balao.hidden=true;if(aberto)faz(bichos[aberto],'saltar',1000,destino());aberto=null;conversa=[];calar();lista().forEach(o=>o.el.classList.remove('fala'))}
 bs.onclick=()=>{som=!som;bs.textContent=som?'🔊':'🔇';if(!som)calar()};
 z.onclick=()=>{quieto=!quieto;z.textContent=quieto?'🎉':'💤';fechar();lista().forEach(o=>{o.el.classList.remove('anda','festeja');faz(o,'parado',300)})};
 if(quieto)z.textContent='🎉';
