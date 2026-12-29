@@ -5,6 +5,7 @@ import { PlayerBar } from './components/PlayerBar'
 import { MobileNav } from './components/MobileNav'
 import { YouTubeStage } from './components/YouTubeStage'
 import { WatchVideo } from './components/WatchVideo'
+import { Ajudantes } from './components/Ajudantes'
 import { Home } from './pages/Home'
 import { Search } from './pages/Search'
 import { Library } from './pages/Library'
@@ -227,6 +228,7 @@ function Shell() {
       <YouTubeStage />
       <WatchVideo />
       <GenreOnboarding />
+      <Ajudantes />
     </div>
   )
 }

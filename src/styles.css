@@ -7399,3 +7399,8 @@ html.teclado-aberto {
 html.teclado-aberto .mobile-nav {
   display: none;
 }
+
+/* Os ajudantes saem da frente enquanto se escreve. */
+html.teclado-aberto #ajudantes {
+  display: none;
+}
