@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, MicIcon, SearchIcon } from './Icons'
+import { AJUDANTES } from '../lib/ajudantes'
 import { useEscuta } from '../lib/voz'
 import type { Navigate } from '../lib/nav'
 import { cx } from '../lib/format'
@@ -39,8 +40,29 @@ export function TopBar({
 }: TopBarProps) {
   const [profile] = useProfile()
   const campoBusca = useRef<HTMLInputElement>(null)
+  const [menuAjuda, setMenuAjuda] = useState(false)
+  const ajudaRef = useRef<HTMLDivElement>(null)
   // Título que a página atual pediu para mostrar na barra.
   const pagina = useBarraAtual()
+
+  // O menu da ajuda fecha ao clicar fora ou com Escape.
+  useEffect(() => {
+    if (!menuAjuda) return
+    const fechar = (evento: Event) => {
+      const alvo = evento.target
+      if (alvo instanceof Node && ajudaRef.current?.contains(alvo)) return
+      setMenuAjuda(false)
+    }
+    const tecla = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') setMenuAjuda(false)
+    }
+    document.addEventListener('pointerdown', fechar)
+    document.addEventListener('keydown', tecla)
+    return () => {
+      document.removeEventListener('pointerdown', fechar)
+      document.removeEventListener('keydown', tecla)
+    }
+  }, [menuAjuda])
   const tituloBarra = titulo ?? pagina.titulo
   const semBusca = ocultarBusca || pagina.ocultarBusca
   // Falar o nome da música: o texto reconhecido entra na busca como se fosse escrito.
@@ -156,16 +178,60 @@ export function TopBar({
         </label>
       )}
 
-      <button
-        type="button"
-        className="user-chip profile-chip"
-        onClick={() => navigate({ type: 'profile' })}
-        aria-label="Abrir perfil"
-        title="Perfil"
-      >
-        <Avatar name={profile.name} photo={profile.photo} />
-        <span className="user-name">{profile.name}</span>
-      </button>
+      <div className="topbar-actions">
+        <div className="topbar-ajuda" ref={ajudaRef}>
+          <button
+            type="button"
+            className="nav-round ajuda-btn"
+            onClick={() => setMenuAjuda((aberto) => !aberto)}
+            aria-label="Abrir ajuda"
+            aria-haspopup="menu"
+            aria-expanded={menuAjuda}
+            title="Ajuda"
+          >
+            ?
+          </button>
+          {menuAjuda && (
+            <div className="ajuda-menu" role="menu" aria-label="Ajudantes">
+              <p className="ajuda-menu-titulo">Precisas de ajuda?</p>
+              {AJUDANTES.map((ajudante) => (
+                <button
+                  key={ajudante.id}
+                  type="button"
+                  role="menuitem"
+                  className="ajuda-menu-item"
+                  onClick={() => {
+                    setMenuAjuda(false)
+                    navigate({ type: 'ajudante', id: ajudante.id })
+                  }}
+                >
+                  <span
+                    className="ajuda-menu-icone"
+                    style={{ background: ajudante.cor }}
+                    aria-hidden="true"
+                  >
+                    {ajudante.emoji}
+                  </span>
+                  <span className="ajuda-menu-texto">
+                    <strong>{ajudante.nome}</strong>
+                    <small>{ajudante.papel}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className="user-chip profile-chip"
+          onClick={() => navigate({ type: 'profile' })}
+          aria-label="Abrir perfil"
+          title="Perfil"
+        >
+          <Avatar name={profile.name} photo={profile.photo} />
+          <span className="user-name">{profile.name}</span>
+        </button>
+      </div>
     </div>
   )
 }

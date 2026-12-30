@@ -3,6 +3,7 @@
    Ajusta o texto em AJUDA e a altura em FUNDO (px acima do fundo, p.ex. por causa do leitor). */
 (function(){
 const FUNDO = 90;
+const TOPO = 82;
 const AJUDA = {
  nota:{nome:"Nota",ola:"Olá! Sou a Nota. Mostro-te como isto funciona 🎵",faq:[
   ["Como começo?","Escolhe uma música e toca nela. Depois é só ouvir!"],
@@ -66,8 +67,9 @@ const DESENHO={
 const host=document.createElement('div');document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
 R.innerHTML=`<style>
-.m{position:fixed;left:0;top:0;width:76px;height:89px;border:0;background:none;padding:0;cursor:pointer;pointer-events:none;z-index:9999;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:none}
+.m{position:fixed;left:0;top:0;width:76px;height:89px;border:0;background:none;padding:0;cursor:pointer;z-index:9999;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:none}
 .m[hidden]{display:none}
+:host(.em-chat) .m{display:none}
 .m svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 5px #0006)}
 .olho{transform-box:fill-box;transform-origin:center}.pisca .olho{transform:scaleY(.1)}
 .boca{display:none}.fala .boca,.canta .boca{display:block;transform-box:fill-box;transform-origin:center;animation:fala .22s infinite alternate}.fala .sorriso,.canta .sorriso{display:none}
@@ -104,8 +106,12 @@ const CHAVE='sonora:ajudantes-ativos';let ativos=false;try{ativos=localStorage.g
 let aberto=null,tocar=false,festaAte=0,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,tFala,emFesta=false,aCorrer=false;
 const W=()=>document.documentElement.clientWidth,H=()=>innerHeight;
 const azar=(a,b)=>a+Math.random()*(b-a);
-const dentroX=x=>Math.max(14,Math.min(x,W()-90)),dentroY=y=>Math.max(28,Math.min(y,H()-112));
-const destino=()=>({x:azar(0,W()-76),y:azar(10,Math.max(20,H()-89-FUNDO))});
+/* Os ajudantes ficam fora da topbar, da barra de baixo e da barra lateral: a navegação fica livre. */
+let ladoEsq=0;
+const medirLado=()=>{const s=document.querySelector('.sidebar'); if(!s)return; const r=s.getBoundingClientRect(); ladoEsq=r.width>0?Math.max(0,r.right):0};
+medirLado();setInterval(medirLado,700);window.addEventListener('resize',medirLado);
+const dentroX=x=>Math.max(ladoEsq+14,Math.min(x,W()-90)),dentroY=y=>Math.max(TOPO,Math.min(y,H()-112));
+const destino=()=>({x:azar(ladoEsq,Math.max(ladoEsq+10,W()-76)),y:azar(TOPO,Math.max(TOPO+20,H()-89-FUNDO))});
 Object.keys(DESENHO).forEach((id,i)=>{
  const el=document.createElement('button');el.className='m';el.setAttribute('aria-label','Ajudante '+(AJUDA[id]?AJUDA[id].nome:'nota '+id));
  el.innerHTML=`<svg viewBox="0 0 120 140">${DESENHO[id]}</svg>`;
@@ -243,6 +249,11 @@ function aplicarEstado(){
 function mostrar(){ativos=true;try{localStorage.setItem(CHAVE,'1')}catch{}aplicarEstado()}
 function esconder(){ativos=false;try{localStorage.setItem(CHAVE,'0')}catch{}fechar();aplicarEstado()}
 window.addEventListener('storage',e=>{if(e.key===CHAVE){const v=e.newValue==='1';if(v!==ativos){ativos=v;if(!ativos)fechar();aplicarEstado()}}});
+/* Nas páginas dos chats os ajudantes flutuantes escondem-se para não tapar a conversa. */
+const emPaginaChat=()=>!!document.querySelector('.ajudante-page');
+const observerChat=new MutationObserver(()=>{const e=emPaginaChat(); if(e!==host.classList.contains('em-chat')){host.classList.toggle('em-chat',e); if(e&&aberto)fechar()}});
+observerChat.observe(document.body,{childList:true,subtree:true});
+host.classList.toggle('em-chat',emPaginaChat());
 aplicarEstado();
 document.addEventListener('play',()=>musica(true),true);
 ['pause','ended'].forEach(ev=>document.addEventListener(ev,()=>musica(false),true));
