@@ -100,7 +100,8 @@ R.innerHTML=`<style>
 .b .ctrl button{width:auto;margin:0;padding:6px 12px;border-radius:999px;background:#eee8ff;font-size:16px;text-align:center}
 </style><div class="b" hidden></div>`;
 const balao=R.querySelector('.b'),bichos={};
-let aberto=null,tocar=false,festaAte=0,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,tFala,emFesta=false;
+const CHAVE='sonora:ajudantes-ativos';let ativos=false;try{ativos=localStorage.getItem(CHAVE)==='1'}catch{}
+let aberto=null,tocar=false,festaAte=0,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,tFala,emFesta=false,aCorrer=false;
 const W=()=>document.documentElement.clientWidth,H=()=>innerHeight;
 const azar=(a,b)=>a+Math.random()*(b-a);
 const dentroX=x=>Math.max(14,Math.min(x,W()-90)),dentroY=y=>Math.max(28,Math.min(y,H()-112));
@@ -125,6 +126,7 @@ function escolhe(o){
 }
 function particula(o){const n=document.createElement('span');n.className='n';n.textContent=o.id=='pilha'?'⚡':o.id=='fones'?['🎶',')))'][Math.random()*2|0]:['♪','♫','♬','✨'][Math.random()*4|0];n.style.color=`hsl(${azar(0,360)} 90% 70%)`;n.style.left=o.x+azar(10,60)+'px';n.style.top=o.y+'px';R.appendChild(n);setTimeout(()=>n.remove(),1400)}
 function passo(t){
+ if(!ativos){aCorrer=false;return}
  const festa=!quieto&&(tocar||t<festaAte);
  if(festa!=emFesta){emFesta=festa;lista().forEach(o=>o.el.classList.toggle('canta',festa))}
  const roda=festa&&(t%12000)>7000, vis=lista().filter(o=>!o.el.hidden);
@@ -221,22 +223,33 @@ function perguntar(id,texto){
  pinta();falar(id,r);
 }
 function dizer(id,texto){
+ if(!ativos)return;
  aberto=id;conversa=[{de:'a',texto}];
  lista().forEach(o=>o.el.classList.remove('fala'));
  pinta();falar(id,texto);
 }
-function abrir(id){dizer(id,AJUDA[id].ola)}
+function abrir(id){if(!ativos)return;dizer(id,AJUDA[id].ola)}
 function fechar(){balao.hidden=true;if(aberto)faz(bichos[aberto],'saltar',1000,destino());aberto=null;conversa=[];calar();lista().forEach(o=>o.el.classList.remove('fala'))}
 function alternarSom(){som=!som;if(!som)calar();const b=balao.querySelector('.som');if(b)b.textContent=som?'🔊':'🔇'}
 function alternarQuieto(){quieto=!quieto;fechar();lista().forEach(o=>{o.el.classList.remove('anda','festeja');faz(o,'parado',300)})}
 function musica(on){tocar=on}
 function festa(){if(quieto)alternarQuieto();festaAte=performance.now()+20000}
-requestAnimationFrame(passo);
+function arranca(){if(aCorrer||!ativos)return;aCorrer=true;requestAnimationFrame(passo)}
+function aplicarEstado(){
+ lista().forEach(o=>{o.el.hidden=!ativos});
+ if(!ativos){fechar();return}
+ arranca();
+}
+function mostrar(){ativos=true;try{localStorage.setItem(CHAVE,'1')}catch{}aplicarEstado()}
+function esconder(){ativos=false;try{localStorage.setItem(CHAVE,'0')}catch{}fechar();aplicarEstado()}
+window.addEventListener('storage',e=>{if(e.key===CHAVE){const v=e.newValue==='1';if(v!==ativos){ativos=v;if(!ativos)fechar();aplicarEstado()}}});
+aplicarEstado();
 document.addEventListener('play',()=>musica(true),true);
 ['pause','ended'].forEach(ev=>document.addEventListener(ev,()=>musica(false),true));
 /* Os bonecos não intercetam cliques: se o clique cair num botão, campo ou chat,
    passa sempre. Só abre um ajudante quando o clique é numa zona livre por cima dele. */
 document.addEventListener('click',(e)=>{
+ if(!ativos)return;
  const caminho=e.composedPath?e.composedPath():[];
  if(caminho.some(n=>n instanceof Element&&(n.classList.contains('b')||n.classList.contains('m'))))return;
  const alvo=e.target instanceof Element?e.target:null;
@@ -246,5 +259,5 @@ document.addEventListener('click',(e)=>{
   if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();e.stopPropagation();abrir(o.id);break}
  }
 },true);
-window.Ajudantes={musica,abrir,festa,erro(){dizer('pilha',"Ups! Algo falhou. Queres ajuda?",AJUDA.pilha.faq)}};
+window.Ajudantes={musica,abrir,festa,mostrar,esconder,ativos:()=>ativos,erro(){dizer('pilha',"Ups! Algo falhou. Queres ajuda?",AJUDA.pilha.faq)}};
 })();

@@ -39,6 +39,7 @@ import { useVideoAtivo } from '../lib/videoOpcao'
 import { useNpTransparente } from '../lib/npTransparente'
 import { useProfile } from '../lib/profile'
 import { AJUDANTES } from '../lib/ajudantes'
+import { useAjudantesAtivos } from '../lib/ajudantesFlutuantes'
 import { cx } from '../lib/format'
 import type { Navigate } from '../lib/nav'
 
@@ -267,6 +268,7 @@ export function Settings({
   const consent = useConsentPreferences()
   const [videoAtivo, setVideoAtivo] = useVideoAtivo()
   const [fundoTransparente, setFundoTransparente] = useNpTransparente()
+  const [ajudantesAtivos, setAjudantesAtivos] = useAjudantesAtivos()
   const consentLabel = consent
     ? `Analytics ${consent.analytics ? 'permitido' : 'recusado'} · Retargeting ${consent.retargeting ? 'permitido' : 'recusado'}`
     : 'Ainda não escolhido'
@@ -569,6 +571,23 @@ export function Settings({
               Os ajudantes respondem às tuas dúvidas sobre a app. Escolhe um para abrir a página
               dele e falar como num chat.
             </p>
+            <div className="settings-group">
+              <Opcao
+                icone={<SparkleIcon size={19} />}
+                titulo="Mostrar ajudantes no ecrã"
+                nota={
+                  ajudantesAtivos
+                    ? 'Ligado — estão a andar pela app'
+                    : 'Desligado — ficam guardados nas Definições'
+                }
+                explicacao="Ligado, os bonequinhos aparecem por cima da app e podes falar com eles. Desligado, ficam só aqui nas Definições, sem incomodar."
+                controlo={interruptor(
+                  ajudantesAtivos,
+                  setAjudantesAtivos,
+                  'Mostrar ajudantes no ecrã',
+                )}
+              />
+            </div>
             <div className="settings-group">
               {AJUDANTES.map((ajudante) => (
                 <button
