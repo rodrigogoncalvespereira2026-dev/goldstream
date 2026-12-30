@@ -112,6 +112,8 @@ let ladoEsq=0;
 const medirLado=()=>{const s=document.querySelector('.sidebar'); if(!s)return; const r=s.getBoundingClientRect(); ladoEsq=r.width>0?Math.max(0,r.right):0};
 medirLado();setInterval(medirLado,700);window.addEventListener('resize',medirLado);
 const dentroX=x=>Math.max(ladoEsq+14,Math.min(x,W()-90)),dentroY=y=>Math.max(TOPO,Math.min(y,H()-112));
+/* Na página do chat o mascote fica fixo em cima, ao centro. */
+const centroTopo=()=>({x:dentroX((W()-76)/2),y:TOPO+4});
 const destino=()=>({x:azar(ladoEsq,Math.max(ladoEsq+10,W()-76)),y:azar(TOPO,Math.max(TOPO+20,H()-89-FUNDO))});
 Object.keys(DESENHO).forEach((id,i)=>{
  const el=document.createElement('button');el.className='m';el.setAttribute('aria-label','Ajudante '+(AJUDA[id]?AJUDA[id].nome:'nota '+id));
@@ -165,6 +167,7 @@ function passo(t){
   if(o.arrasto){o.el.style.transform=`translate(${o.x}px,${o.y}px)`;return}
   let p=Math.min(1,(t-o.t0)/o.dur),rot=0,sx=1,sy=1,dy=0;
   if(o.id===aberto){const alvo={x:W()/2-38,y:Math.max(0,balao.offsetTop-92)};o.x+=(alvo.x-o.x)*.12;o.y+=(alvo.y-o.y)*.12;dy=Math.sin(t/250)*4}
+  else if(idPagina!==null&&o.id===idPagina){const c=centroTopo();o.x+=(c.x-o.x)*.15;o.y+=(c.y-o.y)*.15;if(!quieto)dy=Math.sin(t/300)*3}
   else if(quieto){o.x+=(dentroX((o.i%4)*(W()-92)/3+8)-o.x)*.08;o.y+=(H()-89-FUNDO-55-Math.floor(o.i/4)*92-o.y)*.08}
   else if(roda){const ang=t/700+i*2*Math.PI/vis.length,r=Math.min(W(),H())*.32;o.x+=(W()/2-38+Math.cos(ang)*r-o.x)*.08;o.y+=(H()*.45+Math.sin(ang)*r-o.y)*.08;rot=Math.sin(t/150+i)*15;dy=-Math.abs(Math.sin(t/200+i))*20;if(o.ato!='ciranda')faz(o,'ciranda',300)}
   else{
@@ -285,6 +288,7 @@ function aplicarPagina(forcar){
  const mudou=id!==idPagina;
  idPagina=id;
  host.classList.toggle('em-chat',id!==null);
+ document.documentElement.classList.toggle('com-mascote',id!==null);
  if(mudou&&aberto)fechar();
  lista().forEach(o=>{
   const naPagina=id!==null&&o.id===id;
@@ -294,7 +298,7 @@ function aplicarPagina(forcar){
   if(naPagina){o.el.tabIndex=-1;o.el.setAttribute('aria-hidden','true')}
   else{o.el.removeAttribute('tabindex');o.el.removeAttribute('aria-hidden')}
   if(naPagina&&!jaEstava){
-   o.x=dentroX(W()-100);o.y=dentroY(H()-89-FUNDO);
+   const c=centroTopo();o.x=c.x;o.y=c.y;
    o.el.style.transform=`translate(${o.x}px,${o.y}px)`;
    o.ato='parado';o.t0=performance.now();o.dur=300;o.de={x:o.x,y:o.y};o.para=o.de;
    o.el.classList.remove('anda','festeja');

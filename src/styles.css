@@ -7505,6 +7505,11 @@ html.teclado-aberto .mobile-nav {
   padding-bottom: 28px;
 }
 
+/* Espaço em cima para o mascote do ajudante (fica fixo ao centro). */
+.com-mascote .ajudante-page {
+  padding-top: 104px;
+}
+
 .ajudante-topo {
   display: flex;
   align-items: center;
