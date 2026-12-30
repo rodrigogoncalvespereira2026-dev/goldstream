@@ -52,7 +52,7 @@ const tintFor = (view: View): string => {
 }
 
 function Shell() {
-  const { toggle, next } = usePlayer()
+  const { toggle, next, isPlaying } = usePlayer()
   const [history, setHistory] = useState<View[]>([{ type: 'home' }])
   const [pointer, setPointer] = useState(0)
   const [query, setQuery] = useState('')
@@ -69,6 +69,11 @@ function Shell() {
 
   // Rolar os resultados fecha o teclado, que de outra forma os tapava.
   useEffect(() => vigiarTeclado(), [])
+
+  // Os ajudantes flutuantes só dançam quando há uma música a tocar.
+  useEffect(() => {
+    window.Ajudantes?.musica?.(isPlaying)
+  }, [isPlaying])
 
   const navigate = useCallback(
     (target: View) => {

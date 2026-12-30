@@ -115,15 +115,39 @@ const destino=()=>({x:azar(ladoEsq,Math.max(ladoEsq+10,W()-76)),y:azar(TOPO,Math
 Object.keys(DESENHO).forEach((id,i)=>{
  const el=document.createElement('button');el.className='m';el.setAttribute('aria-label','Ajudante '+(AJUDA[id]?AJUDA[id].nome:'nota '+id));
  el.innerHTML=`<svg viewBox="0 0 120 140">${DESENHO[id]}</svg>`;
- const p=destino(),o={id,el,i,svg:el.firstChild,x:p.x,y:p.y,ato:'parado',t0:0,dur:500,de:p,para:p};
-  el.onclick=()=>abrir(id);R.appendChild(el);bichos[id]=o;
+ const p=destino(),o={id,el,i,svg:el.firstChild,x:p.x,y:p.y,ato:'parado',t0:0,dur:500,de:p,para:p,arrasto:false,moveu:false,offX:0,offY:0,m0x:0,m0y:0};
+ el.onclick=()=>{if(o.moveu){o.moveu=false;return}abrir(id)};
+ el.addEventListener('pointerdown',e=>{
+  if(!ativos)return;
+  const r=el.getBoundingClientRect();
+  o.arrasto=true;o.moveu=false;o.offX=e.clientX-r.left;o.offY=e.clientY-r.top;o.m0x=e.clientX;o.m0y=e.clientY;
+  el.classList.remove('anda','festeja');
+  try{el.setPointerCapture(e.pointerId)}catch{}
+ });
+ el.addEventListener('pointermove',e=>{
+  if(!o.arrasto)return;
+  if(Math.hypot(e.clientX-o.m0x,e.clientY-o.m0y)>6)o.moveu=true;
+  if(o.moveu){o.x=dentroX(e.clientX-o.offX);o.y=dentroY(e.clientY-o.offY);el.style.transform=`translate(${o.x}px,${o.y}px)`}
+ });
+ const soltar=e=>{
+  if(!o.arrasto)return;
+  o.arrasto=false;
+  try{el.releasePointerCapture(e.pointerId)}catch{}
+  el.style.transform=`translate(${o.x}px,${o.y}px)`;
+ };
+ el.addEventListener('pointerup',soltar);
+ el.addEventListener('pointercancel',soltar);
+ R.appendChild(el);bichos[id]=o;
  (function pisca(){setTimeout(()=>{el.classList.add('pisca');setTimeout(()=>el.classList.remove('pisca'),130);pisca()},azar(2000,5000))})();
 });
 const lista=()=>Object.values(bichos);
 function faz(o,ato,dur,para){o.ato=ato;o.t0=performance.now();o.dur=dur;o.de={x:o.x,y:o.y};o.para=para||o.de;
  o.el.classList.toggle('anda',ato=='andar'||ato=='roda');o.el.classList.toggle('festeja',['dancar','saltar','mortal','piao','ciranda'].includes(ato))}
 function escolhe(o){
- const a=['andar','andar','saltar','saltar','rodopiar','mortal','dancar','piao','roda'][Math.random()*(tocar?9:9)|0];
+ // Sem música só andam e saltam; a dança fica para quando há uma faixa a tocar.
+ const a = tocar
+  ? ['andar','andar','saltar','saltar','rodopiar','mortal','dancar','piao','roda'][Math.random()*9|0]
+  : ['andar','andar','andar','saltar','saltar'][Math.random()*5|0];
  const d=destino();
  if(a=='andar'){faz(o,a,Math.max(900,Math.hypot(d.x-o.x,d.y-o.y)*7),d)}
  else if(a=='saltar'||a=='mortal')faz(o,a,1100,d);
@@ -133,10 +157,11 @@ function escolhe(o){
 function particula(o){const n=document.createElement('span');n.className='n';n.textContent=o.id=='pilha'?'⚡':o.id=='fones'?['🎶',')))'][Math.random()*2|0]:['♪','♫','♬','✨'][Math.random()*4|0];n.style.color=`hsl(${azar(0,360)} 90% 70%)`;n.style.left=o.x+azar(10,60)+'px';n.style.top=o.y+'px';R.appendChild(n);setTimeout(()=>n.remove(),1400)}
 function passo(t){
  if(!ativos){aCorrer=false;return}
- const festa=!quieto&&(tocar||t<festaAte);
+ const festa=!quieto&&tocar;
  if(festa!=emFesta){emFesta=festa;lista().forEach(o=>o.el.classList.toggle('canta',festa))}
  const roda=festa&&(t%12000)>7000, vis=lista().filter(o=>!o.el.hidden);
  vis.forEach((o,i)=>{
+  if(o.arrasto){o.el.style.transform=`translate(${o.x}px,${o.y}px)`;return}
   let p=Math.min(1,(t-o.t0)/o.dur),rot=0,sx=1,sy=1,dy=0;
   if(o.id===aberto){const alvo={x:W()/2-38,y:Math.max(0,balao.offsetTop-92)};o.x+=(alvo.x-o.x)*.12;o.y+=(alvo.y-o.y)*.12;dy=Math.sin(t/250)*4}
   else if(quieto){o.x+=(dentroX((o.i%4)*(W()-92)/3+8)-o.x)*.08;o.y+=(H()-89-FUNDO-55-Math.floor(o.i/4)*92-o.y)*.08}

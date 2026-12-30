@@ -7,6 +7,7 @@ type ApiAjudantes = {
   mostrar?: () => void
   esconder?: () => void
   ativos?: () => boolean
+  musica?: (on: boolean) => void
 }
 
 declare global {
