@@ -70,7 +70,7 @@ export function Ajudante({ id, navigate }: { id: string; navigate: Navigate }) {
   }
 
   return (
-    <div className="ajudante-page">
+    <div className="ajudante-page" data-ajudante={ajudante.id}>
       <header className="ajudante-topo">
         <span className="ajudante-avatar" style={{ background: ajudante.cor }} aria-hidden="true">
           {ajudante.emoji}

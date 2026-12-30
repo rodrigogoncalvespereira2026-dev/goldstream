@@ -69,7 +69,8 @@ const R=host.attachShadow({mode:'open'});
 R.innerHTML=`<style>
 .m{position:fixed;left:0;top:0;width:76px;height:89px;border:0;background:none;padding:0;cursor:pointer;z-index:9999;will-change:transform;-webkit-tap-highlight-color:transparent;touch-action:none}
 .m[hidden]{display:none}
-:host(.em-chat) .m{display:none}
+:host(.em-chat) .m:not(.na-pagina){display:none}
+:host(.em-chat) .m.na-pagina{pointer-events:none}
 .m svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 5px #0006)}
 .olho{transform-box:fill-box;transform-origin:center}.pisca .olho{transform:scaleY(.1)}
 .boca{display:none}.fala .boca,.canta .boca{display:block;transform-box:fill-box;transform-origin:center;animation:fala .22s infinite alternate}.fala .sorriso,.canta .sorriso{display:none}
@@ -156,7 +157,7 @@ function escolhe(o){
 }
 function particula(o){const n=document.createElement('span');n.className='n';n.textContent=o.id=='pilha'?'⚡':o.id=='fones'?['🎶',')))'][Math.random()*2|0]:['♪','♫','♬','✨'][Math.random()*4|0];n.style.color=`hsl(${azar(0,360)} 90% 70%)`;n.style.left=o.x+azar(10,60)+'px';n.style.top=o.y+'px';R.appendChild(n);setTimeout(()=>n.remove(),1400)}
 function passo(t){
- if(!ativos){aCorrer=false;return}
+ if(!ativos&&idPagina===null){aCorrer=false;return}
  const festa=!quieto&&tocar;
  if(festa!=emFesta){emFesta=festa;lista().forEach(o=>o.el.classList.toggle('canta',festa))}
  const roda=festa&&(t%12000)>7000, vis=lista().filter(o=>!o.el.hidden);
@@ -265,20 +266,44 @@ function alternarSom(){som=!som;if(!som)calar();const b=balao.querySelector('.so
 function alternarQuieto(){quieto=!quieto;fechar();lista().forEach(o=>{o.el.classList.remove('anda','festeja');faz(o,'parado',300)})}
 function musica(on){tocar=on}
 function festa(){if(quieto)alternarQuieto();festaAte=performance.now()+20000}
-function arranca(){if(aCorrer||!ativos)return;aCorrer=true;requestAnimationFrame(passo)}
+function arranca(){if(aCorrer||(!ativos&&idPagina===null))return;aCorrer=true;requestAnimationFrame(passo)}
 function aplicarEstado(){
  lista().forEach(o=>{o.el.hidden=!ativos});
- if(!ativos){fechar();return}
- arranca();
+ if(!ativos)fechar();
+ aplicarPagina(true);
+ if(ativos||idPagina!==null)arranca();
 }
 function mostrar(){ativos=true;try{localStorage.setItem(CHAVE,'1')}catch{}aplicarEstado()}
 function esconder(){ativos=false;try{localStorage.setItem(CHAVE,'0')}catch{}fechar();aplicarEstado()}
 window.addEventListener('storage',e=>{if(e.key===CHAVE){const v=e.newValue==='1';if(v!==ativos){ativos=v;if(!ativos)fechar();aplicarEstado()}}});
-/* Nas páginas dos chats os ajudantes flutuantes escondem-se para não tapar a conversa. */
-const emPaginaChat=()=>!!document.querySelector('.ajudante-page');
-const observerChat=new MutationObserver(()=>{const e=emPaginaChat(); if(e!==host.classList.contains('em-chat')){host.classList.toggle('em-chat',e); if(e&&aberto)fechar()}});
-observerChat.observe(document.body,{childList:true,subtree:true});
-host.classList.toggle('em-chat',emPaginaChat());
+/* Nas páginas dos chats aparece só o ajudante dessa página, como mascote. */
+let idPagina=null;
+const idNaPagina=()=>{const p=document.querySelector('.ajudante-page[data-ajudante]'); return p?p.getAttribute('data-ajudante'):null};
+function aplicarPagina(forcar){
+ const id=idNaPagina();
+ if(!forcar&&id===idPagina&&host.classList.contains('em-chat')===(id!==null))return;
+ const mudou=id!==idPagina;
+ idPagina=id;
+ host.classList.toggle('em-chat',id!==null);
+ if(mudou&&aberto)fechar();
+ lista().forEach(o=>{
+  const naPagina=id!==null&&o.id===id;
+  const jaEstava=o.el.classList.contains('na-pagina');
+  o.el.classList.toggle('na-pagina',naPagina);
+  o.el.hidden=naPagina?false:(!ativos||id!==null);
+  if(naPagina){o.el.tabIndex=-1;o.el.setAttribute('aria-hidden','true')}
+  else{o.el.removeAttribute('tabindex');o.el.removeAttribute('aria-hidden')}
+  if(naPagina&&!jaEstava){
+   o.x=dentroX(W()-100);o.y=dentroY(H()-89-FUNDO);
+   o.el.style.transform=`translate(${o.x}px,${o.y}px)`;
+   o.ato='parado';o.t0=performance.now();o.dur=300;o.de={x:o.x,y:o.y};o.para=o.de;
+   o.el.classList.remove('anda','festeja');
+  }
+ });
+ if(ativos||idPagina!==null)arranca();
+}
+const observerChat=new MutationObserver(()=>aplicarPagina());
+observerChat.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ajudante']});
 aplicarEstado();
 document.addEventListener('play',()=>musica(true),true);
 ['pause','ended'].forEach(ev=>document.addEventListener(ev,()=>musica(false),true));
