@@ -145,14 +145,15 @@ Object.keys(DESENHO).forEach((id,i)=>{
 });
 const lista=()=>Object.values(bichos);
 function faz(o,ato,dur,para){o.ato=ato;o.t0=performance.now();o.dur=dur;o.de={x:o.x,y:o.y};o.para=para||o.de;
- o.el.classList.toggle('anda',ato=='andar'||ato=='roda');o.el.classList.toggle('festeja',['dancar','saltar','mortal','piao','ciranda'].includes(ato))}
+ o.el.classList.toggle('anda',ato=='andar'||ato=='roda');o.el.classList.toggle('festeja',tocar&&['dancar','saltar','mortal','piao','ciranda'].includes(ato))}
 function escolhe(o){
  // Sem música só andam e saltam; a dança fica para quando há uma faixa a tocar.
  const a = tocar
   ? ['andar','andar','saltar','saltar','rodopiar','mortal','dancar','piao','roda'][Math.random()*9|0]
-  : ['andar','andar','andar','saltar','saltar'][Math.random()*5|0];
+  : ['andar','andar','andar','parado'][Math.random()*4|0];
  const d=destino();
  if(a=='andar'){faz(o,a,Math.max(900,Math.hypot(d.x-o.x,d.y-o.y)*7),d)}
+ else if(a=='parado')faz(o,a,azar(1500,3000));
  else if(a=='saltar'||a=='mortal')faz(o,a,1100,d);
  else if(a=='roda')faz(o,a,1800,{x:d.x,y:o.y});
  else faz(o,a,azar(1200,2200));
@@ -264,10 +265,10 @@ function dizer(id,texto){
  pinta();falar(id,texto);
 }
 function abrir(id){if(!ativos)return;dizer(id,AJUDA[id].ola)}
-function fechar(){balao.hidden=true;if(aberto)faz(bichos[aberto],'saltar',1000,destino());aberto=null;conversa=[];calar();lista().forEach(o=>o.el.classList.remove('fala'))}
+function fechar(){balao.hidden=true;if(aberto)faz(bichos[aberto],tocar?'saltar':'parado',1000,tocar?destino():undefined);aberto=null;conversa=[];calar();lista().forEach(o=>o.el.classList.remove('fala'))}
 function alternarSom(){som=!som;if(!som)calar();const b=balao.querySelector('.som');if(b)b.textContent=som?'🔊':'🔇'}
 function alternarQuieto(){quieto=!quieto;fechar();lista().forEach(o=>{o.el.classList.remove('anda','festeja');faz(o,'parado',300)})}
-function musica(on){tocar=on}
+function musica(on){tocar=on;lista().forEach(o=>o.el.classList.toggle('canta',false));if(!on)lista().forEach(o=>{if(o.ato!='parado'&&o.ato!='andar')faz(o,'parado',200)})}
 function festa(){if(quieto)alternarQuieto();festaAte=performance.now()+20000}
 function arranca(){if(aCorrer||(!ativos&&idPagina===null))return;aCorrer=true;requestAnimationFrame(passo)}
 function aplicarEstado(){
